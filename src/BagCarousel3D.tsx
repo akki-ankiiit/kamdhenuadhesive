@@ -470,7 +470,7 @@ export default function BagCarousel3D({
           start();
         }
       },
-      { rootMargin: "400px" },
+      { rootMargin: "120px 0px" },
     );
     begin.observe(el);
     return () => {

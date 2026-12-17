@@ -15,7 +15,7 @@ export default function HeroSection() {
               <div className="hero-s_t" />
               <div className="hero-s_b">
                 <div className="grid">
-                  <div className="hero-s_title" data-prevent-flicker="">
+                  <div className="hero-s_title">
                     <div className="hero-s_title_">
                       <h1 className="h1 hero-s_title_h text-dark">
                         India&apos;s Highest Quality <em>Tile Adhesive</em> Brand
@@ -49,9 +49,9 @@ export default function HeroSection() {
                             <Video
                               src={HERO.video}
                               className="video"
-                              preload="auto"
+                              poster="/videos/hero-poster.webp"
+                              preload="none"
                               disablePictureInPicture
-                              data-media-gate=""
                               aria-label="Kamdhenu Adhesive tile adhesive application"
                             />
                           </div>

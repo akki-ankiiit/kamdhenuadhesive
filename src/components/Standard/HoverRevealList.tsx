@@ -185,11 +185,17 @@ export default function HoverRevealList({
     {scope: rootRef},
   )
 
-  // preload every image so switching feels instant
+  // Warm the hover images shortly before the list enters view.
   useEffect(() => {
-    items.forEach((s) => {
-      new Image().src = s.image
-    })
+    const root = rootRef.current
+    if (!root) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      observer.disconnect()
+      for (const item of items) new Image().src = item.image
+    }, {rootMargin: '600px'})
+    observer.observe(root)
+    return () => observer.disconnect()
   }, [items])
 
   /* ---- photo swap: the newest layer opens out of the centre ---- */
@@ -315,7 +321,7 @@ export default function HoverRevealList({
         <figure className="relative m-0 min-h-0 overflow-hidden">
           {layers.map((layer) => (
             <div key={layer.id} ref={setInMap(layerRefs, layer.id)} className="absolute inset-0 overflow-hidden will-change-[clip-path]">
-              <img ref={setInMap(imgRefs, layer.id)} src={layer.item.image} alt={layer.item.alt} className="block h-full w-full object-cover" />
+              <img loading="lazy" ref={setInMap(imgRefs, layer.id)} src={layer.item.image} alt={layer.item.alt} className="block h-full w-full object-cover" />
             </div>
           ))}
         </figure>

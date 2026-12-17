@@ -8,7 +8,7 @@ export * from './gsapConfig'
 export * from './smoothScroll'
 export * from './pageTransitions'
 
-/** Mount the preloader/header/hero motion under `root`. Returns a cleanup. */
+/** Mount the header and page motion under `root`. Returns a cleanup. */
 export function initPageMotion(root) {
   const media = gsap.matchMedia()
   media.add({

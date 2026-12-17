@@ -107,8 +107,7 @@ export function Img({ file, srcSetFiles, sizes, alt = "", ...rest }) {
 }
 
 /**
- * <video> that plays while visible and pauses off-screen. Page videos wait for the
- * first-load preloader (the original starts them after it).
+ * <video> that plays while visible and pauses off-screen.
  */
 export function Video({ src, sources, poster, className, ...rest }) {
   const ref = useRef(null);
@@ -121,14 +120,13 @@ export function Video({ src, sources, poster, className, ...rest }) {
     if (!v || !("IntersectionObserver" in window)) return;
     let visible = false;
     const update = () => {
-      const preload = motion.matches ? "metadata" : rest.preload || "auto";
+      const preload = motion.matches ? (poster ? "none" : "metadata") : rest.preload || "auto";
       if (v.preload !== preload) {
         v.preload = preload;
         if (motion.matches) v.load();
       }
-      const gated = !v.closest("[data-preloader]") && Boolean(document.querySelector("[data-motion-loading]"));
-      v.autoplay = !motion.matches && !gated && Boolean(rest.autoPlay);
-      if (visible && !motion.matches && !gated) v.play().catch(() => {});
+      v.autoplay = !motion.matches && Boolean(rest.autoPlay);
+      if (visible && !motion.matches) v.play().catch(() => {});
       else v.pause();
     };
     const io = new IntersectionObserver(
@@ -140,11 +138,9 @@ export function Video({ src, sources, poster, className, ...rest }) {
     );
     io.observe(v);
     motion.addEventListener("change", update);
-    window.addEventListener("lenval:motion-ready", update);
     return () => {
       io.disconnect();
       motion.removeEventListener("change", update);
-      window.removeEventListener("lenval:motion-ready", update);
       v.pause();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -160,7 +156,7 @@ export function Video({ src, sources, poster, className, ...rest }) {
       src={src}
       {...rest}
       autoPlay={!reducedMotion && rest.autoPlay}
-      preload={reducedMotion ? "metadata" : rest.preload}
+      preload={reducedMotion ? (poster ? "none" : "metadata") : rest.preload}
     >
       {sources?.map(([s, type]) => (
         <source key={s} src={s} type={type} />

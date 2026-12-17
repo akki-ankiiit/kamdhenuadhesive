@@ -5,7 +5,7 @@ export function initTextReveals(root) {
   const splits = []
   const ctx = gsap.context(() => {}, root)
   let disposed = false
-  const elements = q(root, '[data-scroll-reveal]').filter((el) => !el.closest('[data-preloader]'))
+  const elements = q(root, '[data-scroll-reveal]')
   const setup = () => ctx.add(() => {
     if (disposed) return
     elements.forEach((el) => {
@@ -51,8 +51,6 @@ export function initTextReveals(root) {
     })
     ScrollTrigger.refresh()
   })
-  // Do not leave headings hidden while waiting for a slow font response.
-  ctx.add(() => gsap.set(q(root, '[data-prevent-flicker]'), { visibility: 'visible' }))
   if (document.fonts?.ready) document.fonts.ready.then(setup)
   else setup()
   return () => {

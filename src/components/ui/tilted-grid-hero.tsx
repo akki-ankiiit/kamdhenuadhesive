@@ -175,11 +175,21 @@ export function TiltedGridHero({
     return () => ro.disconnect();
   }, [tileHeight, aspectRatio, gap, bend]);
 
-  // Fetch every image up front. A tile picks up its next one just before
-  // it comes back into view, too late to start loading it then.
+  // Keep the sliced image DOM and animation out of the initial render.
+  const [nearby, setNearby] = React.useState(false);
   React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setNearby(entry.isIntersecting);
+    }, { rootMargin: '800px' });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  React.useEffect(() => {
+    if (!nearby) return;
     for (const { src } of images) new Image().src = src;
-  }, [images]);
+  }, [images, nearby]);
 
   const { columns, sweep, unit, limit } =
     layout ?? measure(1200, 560, tileHeight, aspectRatio, gap, bend);
@@ -240,7 +250,7 @@ export function TiltedGridHero({
           WebkitMaskImage: mask,
         }}
       >
-        {Array.from({ length: columns }, (_, t) => {
+        {nearby && Array.from({ length: columns }, (_, t) => {
           // Tile `columns - 1` starts nearest the exit and tile 0 furthest
           // back, so this numbers tiles in the order they come on.
           const first = columns - 1 - t;

@@ -3,7 +3,7 @@
 // https://www.madeforaward.com/ui/interactions/paper-flow-hero
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import NextImage from "next/image";
-import * as THREE from "three";
+import { Matrix4, Quaternion, Vector3 } from "three";
 
 export type PaperFlowHeroProps = {
   /** Image URLs; they repeat around the carousel. Remote URLs need CORS. */
@@ -60,15 +60,15 @@ const hermite = (p0: number, m0: number, p1: number, m1: number, t: number) => {
 
 type V3 = [number, number, number];
 type Q = [number, number, number, number];
-const v3 = (v: THREE.Vector3): V3 => [v.x, v.y, v.z];
+const v3 = (v: Vector3): V3 => [v.x, v.y, v.z];
 const basisQ = (x: V3, y: V3): Q => {
-  const X = new THREE.Vector3(...x);
-  const Y = new THREE.Vector3(...y);
-  const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, X.clone().cross(Y)));
+  const X = new Vector3(...x);
+  const Y = new Vector3(...y);
+  const q = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(X, Y, X.clone().cross(Y)));
   return [q.x, q.y, q.z, q.w];
 };
 const slerp = (a: Q, b: Q, t: number): Q => {
-  const q = new THREE.Quaternion(...a).slerp(new THREE.Quaternion(...b), t);
+  const q = new Quaternion(...a).slerp(new Quaternion(...b), t);
   return [q.x, q.y, q.z, q.w];
 };
 
@@ -188,18 +188,20 @@ export default function PaperFlowHero({
   const asideRef = useRef<HTMLDivElement>(null);
   const [stageH, setStageH] = useState(0);
   const [staticWall, setStaticWall] = useState(false);
-  const [nearby, setNearby] = useState(false);
+  const [three, setThree] = useState<typeof import("three") | null>(null);
   const imageKey = images.join("|");
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || nearby) return;
+    if (!root || three || staticWall) return;
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) setNearby(true);
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      import("three").then(setThree).catch(() => setStaticWall(true));
     }, { root: scroller, rootMargin: '1400px 0px' });
     observer.observe(root);
     return () => observer.disconnect();
-  }, [nearby, scroller]);
+  }, [three, staticWall, scroller]);
 
   // the stage is as tall as the scroller's viewport
   useEffect(() => {
@@ -219,7 +221,8 @@ export default function PaperFlowHero({
     const root = rootRef.current;
     const stage = stageRef.current;
     const box = canvasBoxRef.current;
-    if (!nearby || !root || !stage || !box) return;
+    if (!three || !root || !stage || !box) return;
+    const THREE = three;
     const pictures = imageKey ? imageKey.split("|") : [];
 
     const canvas = document.createElement("canvas");
@@ -362,7 +365,7 @@ export default function PaperFlowHero({
         .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-WALL.tilt, 0, 0)))
         .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, WALL.twist)));
       const middle = new THREE.Vector3(0, 0, V - WALL.lens * V);
-      const project = (p: THREE.Vector3) => {
+      const project = (p: Vector3) => {
         if (p.z >= V - camera.near) return [Infinity, Infinity];
         const f = (V * WALL.lens) / (V - p.z);
         return [W / 2 + p.x * f + shift[0], H / 2 - p.y * f + shift[1]];
@@ -586,7 +589,7 @@ export default function PaperFlowHero({
       renderer.dispose();
       canvas.remove();
     };
-  }, [imageKey, aspect, scroller, staticWall, nearby]);
+  }, [imageKey, aspect, scroller, staticWall, three]);
 
   if (staticWall) {
     return (

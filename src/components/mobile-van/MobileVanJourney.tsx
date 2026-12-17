@@ -1,6 +1,5 @@
 "use client";
 import dynamic from "next/dynamic";
-import {compactModels} from '@/lib/modelVariant';
 import Image from "next/image";
 import {
   Component,
@@ -155,7 +154,7 @@ export default function MobileVanJourney() {
         io.disconnect();
         setNear(true);
       },
-      { rootMargin: compactModels() ? "1000px 0px" : "1900px 0px" },
+      { rootMargin: "900px 0px" },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -247,12 +246,9 @@ export default function MobileVanJourney() {
         apply(p);
       };
       window.addEventListener("pagehide", save);
-      if (document.querySelector("[data-motion-loading]"))
-        window.addEventListener("lenval:motion-ready", resume, { once: true });
-      else resume();
+      resume();
       return () => {
         window.removeEventListener("pagehide", save);
-        window.removeEventListener("lenval:motion-ready", resume);
         proxy.p = 0;
       };
     };
