@@ -105,5 +105,5 @@ const aside = (
 );
 
 export default function WhyKC() {
-  return <PaperFlowHero images={images} aside={aside} background="#f8f8f5" />;
+  return <PaperFlowHero atlasSrc="/images/why-gallery.webp" images={images} aside={aside} background="#f8f8f5" />;
 }

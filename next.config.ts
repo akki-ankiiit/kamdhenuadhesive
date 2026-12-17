@@ -21,23 +21,33 @@ const has = [
 const nextConfig: NextConfig = {
   devIndicators: false,
   async headers() {
-    return models.flatMap((source) => [
-      {
-        source,
-        headers: [
-          { key: "Vary", value: "Accept-Encoding" },
-          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
-        ],
-      },
-      {
-        source,
-        has,
-        headers: [
-          { key: "Content-Encoding", value: "br" },
-          { key: "Content-Type", value: "model/gltf-binary" },
-        ],
-      },
-    ]);
+    const cache = {
+      key: "Cache-Control",
+      value: "public, max-age=86400, stale-while-revalidate=604800",
+    };
+    const media = [
+      "/images/:path*",
+      "/videos/:path*",
+      "/assets/:path*",
+      "/models/:path*.bin",
+    ].map((source) => ({ source, headers: [cache] }));
+    return [
+      ...media,
+      ...models.flatMap((source) => [
+        {
+          source,
+          headers: [{ key: "Vary", value: "Accept-Encoding" }, cache],
+        },
+        {
+          source,
+          has,
+          headers: [
+            { key: "Content-Encoding", value: "br" },
+            { key: "Content-Type", value: "model/gltf-binary" },
+          ],
+        },
+      ]),
+    ];
   },
   async rewrites() {
     return {

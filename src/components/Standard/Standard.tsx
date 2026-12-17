@@ -6,7 +6,7 @@ import HoverRevealList, { type HoverRevealItem } from "./HoverRevealList";
 
 const items: HoverRevealItem[] = applications.map(({ name, slug, alt, text }) => ({
   name,
-  image: `/images/applications/${slug}.webp`,
+  image: `/images/home/applications/${slug}.webp`,
   alt,
   desc: text,
   href: "/calculator",

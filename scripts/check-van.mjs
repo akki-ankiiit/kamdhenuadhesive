@@ -57,11 +57,12 @@ try {
   const url = "http://localhost:3188";
   const modelResponses = [];
   page.on("response", (r) => {
-    if (r.url().includes("/models/mobile-van/"))
+    if (r.url().includes("/models/"))
       modelResponses.push([new URL(r.url()).pathname, r.status()]);
   });
   await page.goto(url);
   const van = page.locator("#mobile-van");
+  await page.locator('[data-preloader]').waitFor({state: 'detached'});
   await page.waitForFunction(
     () =>
       document.documentElement.style.overflow !== "hidden" &&
@@ -112,17 +113,18 @@ try {
   await van.locator("[data-live=true]").waitFor();
   assert.deepEqual(
     modelResponses.filter(([path]) => path.endsWith("/van.bin")),
-    [["/models/mobile-van/van.bin", 200]],
+    [["/models/mobile/van.bin", 200]],
   );
   assert.ok(!modelResponses.some(([path]) => path.endsWith("/van.glb")));
   // Reproduce hosts that send their homepage instead of a binary asset.
-  await page.route("**/models/mobile-van/van.bin", (route) =>
+  await page.route("**/models/mobile/van.bin", (route) =>
     route.fulfill({
       contentType: "text/html",
       body: "<!doctype html><title>Not found</title>",
     }),
   );
   await page.reload();
+  await page.locator('[data-preloader]').waitFor({state: 'detached'});
   await van.locator("[data-live=true]").waitFor();
   await van.locator("[data-ready=true]").waitFor();
   await page.waitForFunction(() => scrollY > 1000);

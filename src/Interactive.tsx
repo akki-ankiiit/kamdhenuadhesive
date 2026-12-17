@@ -344,7 +344,7 @@ export function Videos() {
     <section data-bg="light" className="wrap section">
       <TiltedGridHero
         images={[1, 2, 3, 4, 5, 6].map((n) => ({
-          src: `/images/video-tiles/${n}.jpg`,
+          src: `/images/home/tile-${n}.webp`,
           alt: "Video thumbnail",
         }))}
         speed={5}

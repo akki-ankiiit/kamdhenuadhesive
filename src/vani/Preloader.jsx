@@ -128,7 +128,7 @@ export default function Preloader() {
       </div>
       <div className="preloader_shadow">
         <Video
-          sources={[["/assets/shadow_leaves.webm", "video/webm"], ["/assets/shadow_leaves.mp4", "video/mp4"]]}
+          sources={[["/assets/loader-shadow.mp4", "video/mp4"]]}
           poster="/assets/6a01262c1c587d087a9ea11b_shadow_leaves_01.webp"
           className="video h-auto"
           preload="auto"

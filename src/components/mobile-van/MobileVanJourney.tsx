@@ -230,8 +230,18 @@ export default function MobileVanJourney() {
         apply(p);
       };
       window.addEventListener("pagehide", save);
-      resume();
+      // The intro resets scroll before revealing the page. Restore the saved
+      // position only after it releases the main content.
+      const main = pin.closest("main");
+      const observer = new MutationObserver(() => {
+        if (main?.inert) return;
+        observer.disconnect();
+        resume();
+      });
+      if (main?.inert) observer.observe(main, { attributeFilter: ["inert"] });
+      else resume();
       return () => {
+        observer.disconnect();
         window.removeEventListener("pagehide", save);
         proxy.p = 0;
       };

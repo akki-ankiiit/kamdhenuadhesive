@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { runPreloader } from "./animations/pageTransitions";
-import { HERO } from "./data";
 import Preloader from "./Preloader";
 
 export default function LoadingScreen({ main, setLoading }) {
@@ -14,7 +13,7 @@ export default function LoadingScreen({ main, setLoading }) {
     const controller = new AbortController();
     const { signal } = controller;
     // Reuse the hero's downloaded video for the original loader preview.
-    if (!hero) preview.src = HERO.video;
+    if (!hero) preview.src = '/videos/loader-preview.mp4';
     else if (hero.src) preview.src = hero.src;
     else hero.addEventListener('loadedmetadata', () => {
       preview.src = hero.src;

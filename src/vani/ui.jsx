@@ -109,7 +109,7 @@ export function Img({ file, srcSetFiles, sizes, alt = "", ...rest }) {
 /**
  * <video> that plays while visible and pauses off-screen.
  */
-export function Video({ src, sources, poster, className, ...rest }) {
+export function Video({ src, portraitSrc, av1Src, sources, poster, className, ...rest }) {
   const ref = useRef(null);
   const [reducedMotion, setReduced] = useState(false);
   const [ready, setReady] = useState(false);
@@ -121,9 +121,16 @@ export function Video({ src, sources, poster, className, ...rest }) {
     const controller = new AbortController();
     const { signal } = controller;
     let url;
-    fetch(src, { signal }).then(response => {
+    const variant = portraitSrc && matchMedia('(max-aspect-ratio: 3/4)').matches
+      ? portraitSrc
+      : av1Src && video.canPlayType('video/mp4; codecs="av01.0.08M.08"') ? av1Src : src;
+    const load = (path) => fetch(path, { signal }).then(response => {
       if (!response.ok) throw new Error(`Video unavailable: ${response.status}`);
       return response.blob();
+    });
+    load(variant).catch(error => {
+      if (signal.aborted || variant === src) throw error;
+      return load(src);
     }).then(blob => {
       if (signal.aborted) return;
       url = URL.createObjectURL(blob);
@@ -136,7 +143,7 @@ export function Video({ src, sources, poster, className, ...rest }) {
       controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [src]);
+  }, [src, portraitSrc, av1Src]);
   useEffect(() => {
     const v = ref.current;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");

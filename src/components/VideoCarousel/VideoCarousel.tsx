@@ -54,7 +54,7 @@ function Slide({ video, index, copy, playing, onPlay }: {
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+              src={`/images/videos/${video.id}.jpg`}
               alt=""
               loading="lazy"
               draggable={false}

@@ -26,14 +26,14 @@ export default function ResourceFolders({ studies }: { studies: Study[] }) {
               label={f.label}
               meta={`${items.length} case ${items.length === 1 ? "study" : "studies"}`}
               tone={f.tone}
-              image={f.image}
+              image={f.image.replace('/images/', '/images/home/')}
               action="none"
               width={270}
               appearDelay={i * 140}
               files={items.map((s) => ({
                 name: s.title,
                 meta: "Case study",
-                image: s.image,
+                image: s.image.replace('/images/', '/images/home/'),
                 href: "/case-studies/" + s.slug,
               }))}
             />

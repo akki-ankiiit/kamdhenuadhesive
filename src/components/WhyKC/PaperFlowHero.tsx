@@ -6,6 +6,7 @@ import NextImage from "next/image";
 import { Matrix4, Quaternion, Vector3 } from "three";
 
 export type PaperFlowHeroProps = {
+  atlasSrc: string;
   /** Image URLs; they repeat around the carousel. Remote URLs need CORS. */
   images?: string[];
   /** Card width / height. */
@@ -175,6 +176,7 @@ void main() {
 // little smoothing on top). One instanced three.js mesh draws every card;
 // it only renders while the scroll moves, and not off screen.
 export default function PaperFlowHero({
+  atlasSrc,
   images = [],
   aspect = 720 / 1019,
   background = "#f2f2f0",
@@ -246,73 +248,15 @@ export default function PaperFlowHero({
     // image atlas: one cell per picture, cover-cropped to the card aspect
     const cols = Math.max(1, Math.ceil(Math.sqrt(pictures.length)));
     const rows = Math.max(1, Math.ceil(pictures.length / cols));
-    const limit = renderer.capabilities.maxTextureSize;
-    const cellW = Math.min(pictures.length > 30 ? 384 : 512, Math.floor(limit / cols), Math.floor(Math.floor(limit / rows) * aspect));
-    const cellH = Math.round(cellW / aspect);
-    const atlasCanvas = document.createElement("canvas");
-    atlasCanvas.width = cols * cellW;
-    atlasCanvas.height = rows * cellH;
-    const ctx = atlasCanvas.getContext("2d")!;
-    // each cell is a plain picture with a hairline border
-    const inset = Math.max(2, Math.round(cellW * 0.012));
-    const frameCell = (x: number, y: number) => {
-      ctx.fillStyle = "#e9e7e1";
-      ctx.fillRect(x, y, cellW, cellH);
-      ctx.strokeStyle = "rgba(23,25,29,0.28)";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
-    };
-    for (let i = 0; i < pictures.length; i++) {
-      frameCell((i % cols) * cellW, Math.floor(i / cols) * cellH);
-    }
-    const atlas = new THREE.CanvasTexture(atlasCanvas);
+    // scripts/home-assets.mjs packs all cards into one GPU-ready image.
+    let disposed = false;
+    const atlas = new THREE.TextureLoader().load(atlasSrc, () => {
+      if (disposed) return;
+      draw();
+      setAtlasReady(true);
+    }, undefined, () => { if (!disposed) fallback(); });
     atlas.colorSpace = THREE.SRGBColorSpace;
     atlas.anisotropy = 4;
-    const loaded: HTMLImageElement[] = [];
-    // re-uploading the whole atlas is costly, so pictures arriving close together share one upload
-    let uploadTimer = 0;
-    let uploadFn: () => void = () => {};
-    const queueUpload = () => {
-      if (uploadTimer) return;
-      uploadTimer = window.setTimeout(() => {
-        uploadTimer = 0;
-        uploadFn();
-      }, 250);
-    };
-    let remaining = pictures.length;
-    const settled = () => {
-      if (--remaining === 0) {
-        window.clearTimeout(uploadTimer);
-        uploadFn();
-        setAtlasReady(true);
-      }
-    };
-    pictures.forEach((src, i) => {
-      const img = new Image();
-      img.fetchPriority = "low";
-      img.crossOrigin = "anonymous";
-      img.decoding = "async";
-      img.onload = () => {
-        const innerW = cellW - inset * 2;
-        const innerH = cellH - inset * 2;
-        const s = Math.max(innerW / img.naturalWidth, innerH / img.naturalHeight);
-        const w = img.naturalWidth * s;
-        const h = img.naturalHeight * s;
-        const x = (i % cols) * cellW + inset;
-        const y = Math.floor(i / cols) * cellH + inset;
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(x, y, innerW, innerH);
-        ctx.clip();
-        ctx.drawImage(img, x + (innerW - w) / 2, y + (innerH - h) / 2, w, h);
-        ctx.restore();
-        queueUpload();
-        settled();
-      };
-      img.onerror = settled;
-      img.src = src;
-      loaded.push(img);
-    });
 
     const MAX = 160;
     const geometry = new THREE.InstancedBufferGeometry();
@@ -481,10 +425,6 @@ export default function PaperFlowHero({
     };
 
     let progress = START;
-    uploadFn = () => {
-      atlas.needsUpdate = true;
-      draw();
-    };
     const draw = () => {
       if (!cast) cast = build();
       const V = camera.position.z;
@@ -589,8 +529,7 @@ export default function PaperFlowHero({
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
-      window.clearTimeout(uploadTimer);
-      for (const img of loaded) img.onload = img.onerror = null;
+      disposed = true;
       geometry.dispose();
       plane.dispose();
       material.dispose();
@@ -599,7 +538,7 @@ export default function PaperFlowHero({
       renderer.dispose();
       canvas.remove();
     };
-  }, [imageKey, aspect, scroller, staticWall, three]);
+  }, [imageKey, aspect, scroller, staticWall, three, atlasSrc]);
 
   if (staticWall) {
     return (

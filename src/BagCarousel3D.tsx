@@ -245,11 +245,11 @@ export default function BagCarousel3D({
           if (source.model) {
             try {
               const url = source.model;
-              const { scene } = await (compact
-                ? loader
-                    .loadAsync(mobileProduct(url))
-                    .catch(() => fullModel(url))
-                : fullModel(url));
+              // The carousel only displays small packs. Keep the larger
+              // close-up models for the individual product viewers.
+              const { scene } = await fullModel(url.replace('/web/', '/home/'))
+                .catch(() => loader.loadAsync(mobileProduct(url)))
+                .catch(() => fullModel(url));
               if (disposed) return;
               object = normalise(scene, true, source.scale);
             } catch (error) {

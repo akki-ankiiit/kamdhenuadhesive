@@ -48,6 +48,8 @@ export default function HeroSection() {
                           <div className="video-w">
                             <Video
                               src={HERO.video}
+                              portraitSrc="/videos/hero-portrait.mp4"
+                              av1Src="/videos/hero-av1.mp4"
                               className="video"
                               poster="/videos/hero-poster.webp"
                               preload="auto"

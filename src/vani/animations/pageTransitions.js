@@ -91,7 +91,7 @@ export function runPreloader({ preloader, percentEl, onComplete, onPreview, wait
       startY = words.map(() => 0)
     }
     const ease = 'power2.inOut'
-    const tl = gsap.timeline({ defaults: { ease } })
+    const tl = gsap.timeline({ defaults: { ease } }).timeScale(2.5)
     const T = (n, v, at) => tl.to(n, v, at < 1 ? at : at + 0.1)
     // initial states
     words.forEach((w, i) => gsap.set(w, { x: startX[i], y: startY[i], display: 'inline-block', ...(mobile ? { opacity: 0 } : {}) }))
@@ -141,7 +141,7 @@ export function runPreloader({ preloader, percentEl, onComplete, onPreview, wait
         const copy = main?.querySelector('#hero .hero-s_title')
         const from = rect(loaderMark), to = rect(target)
         const duration = copy ? 1.806 : 1.22
-        const reveal = gsap.timeline({ onComplete: finish, defaults: { ease: 'sine.inOut' } })
+        const reveal = gsap.timeline({ onComplete: finish, defaults: { ease: 'sine.inOut' } }).timeScale(3)
         reveal.set(preloader, { pointerEvents: 'none' }, 0)
         if (copy) {
           // Bring the first viewport forward from the center of the loader.

@@ -3,7 +3,6 @@ import {
   GLTFLoader,
   type GLTF,
 } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { compactModels } from "@/lib/modelVariant";
 import { MODEL_PATH, HOUSE } from "./journeyConfig";
 
 // Requests can sit behind other homepage assets before receiving headers.
@@ -57,7 +56,7 @@ class JourneyLoader extends GLTFLoader {
     ) {
       throw Error(`${url}: expected a binary glTF model`);
     }
-    if (url === HOUSE.model || url === HOUSE.model.replace(/\.glb$/, ".bin")) {
+    if (url === "/models/home/house.glb" || url === HOUSE.model) {
       const { MeshoptDecoder } =
         await import("three/examples/jsm/libs/meshopt_decoder.module.js");
       this.setMeshoptDecoder(MeshoptDecoder);
@@ -71,24 +70,27 @@ class JourneyLoader extends GLTFLoader {
     _progress?: (event: ProgressEvent) => void,
     onError?: (error: unknown) => void,
   ) {
-    const house = url === HOUSE.model;
-    const compact = (house || url === MODEL_PATH) && compactModels();
-    const path = compact ? url.replace("/mobile-van/", "/mobile/") : url;
-    const plain = () => this.read(path, false);
+    const compressed = async (path: string) => {
+      if (typeof DecompressionStream !== "undefined") {
+        try {
+          return await this.read(path.replace(/\.glb$/, ".bin"), true);
+        } catch (error) {
+          console.warn("Retrying journey model as plain GLB:", error);
+        }
+      }
+      return this.read(path, false);
+    };
+    // The homepage house is Meshopt + Brotli. The compact fallback uses
+    // standard buffers and JPEG/PNG for browsers without WebAssembly/WebP.
     const request =
-      typeof DecompressionStream === "undefined"
-        ? plain()
-        : this.read(path.replace(/\.glb$/, ".bin"), true).catch((error) => {
-            console.warn("Retrying journey model as plain GLB:", error);
-            return plain();
-          });
-    // The compact house uses standard GLB buffers and JPEG/PNG textures, so
-    // it also works when the desktop Meshopt decoder or WebP is unavailable.
-    const fallback = compact ? url : house ? "/models/mobile/house.glb" : null;
-    (fallback ? request.catch(() => this.read(fallback, false)) : request).then(
-      onLoad,
-      onError,
-    );
+      url === HOUSE.model
+        ? this.read("/models/home/house.glb", false)
+            .catch(() => compressed("/models/mobile/house.glb"))
+            .catch(() => this.read(url, false))
+        : url === MODEL_PATH
+          ? compressed("/models/mobile/van.glb").catch(() => compressed(url))
+          : compressed(url);
+    request.then(onLoad, onError);
   }
 }
 
