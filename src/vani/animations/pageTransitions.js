@@ -11,7 +11,6 @@ export function cancelTransition() {
   settle?.(false); settle = null
 }
 
-/** Verified Barba leave: page scale 1 → .75 / opacity 1 → 0 in ~1.15s. No overlay. */
 export function leave({ container } = {}) {
   cancelTransition()
   if (!container || prefersReducedMotion()) return Promise.resolve(true)
@@ -19,7 +18,7 @@ export function leave({ container } = {}) {
   return new Promise((resolve) => {
     settle = resolve
     current = gsap.to(container, {
-      scale: 0.75, opacity: 0, duration: 1.15, ease: EASE.inOut,
+      scale: 0.98, opacity: 0, duration: 0.2, ease: EASE.inOut,
       onComplete: () => { settle = null; resolve(true) },
     })
   })
@@ -37,8 +36,7 @@ export function enter({ container, resetScroll = true } = {}) {
 const COUNT = [[0, 0], [0.03, 3], [0.28, 22], [0.53, 37], [0.78, 46], [1.03, 52], [1.28, 55], [1.53, 58], [1.78, 67], [2.03, 79], [2.29, 88], [2.56, 96], [2.81, 99], [3.06, 100]]
 
 /** Keep the loader mark above the expanding hero until it matches the header. */
-export function runPreloader({ preloader, percentEl, onComplete, waitFor } = {}) {
-  if (!preloader) { onComplete?.(); return () => {} }
+export function runPreloader({ preloader, percentEl, onComplete, onPreview, waitFor }) {
   const ctx = gsap.context(() => {}, preloader)
   const video = preloader.querySelector('.new-preloader_img video')
   const main = document.querySelector('main[data-barba="container"]')
@@ -46,6 +44,14 @@ export function runPreloader({ preloader, percentEl, onComplete, waitFor } = {})
   let disposed = false
   let floatingMark
   const release = lockScroll()
+  const loader = preloader.querySelector('.new-preloader_loader')
+  const state = { value: 0 }
+  let available = 0
+  const update = () => {
+    const percent = Math.min(available, Math.round(state.value))
+    if (percentEl) percentEl.textContent = `${String(percent).padStart(2, '0')}%`
+    loader.style.setProperty('--progress', percent / 100)
+  }
   const finish = () => {
     if (disposed) return
     floatingMark?.remove()
@@ -53,13 +59,16 @@ export function runPreloader({ preloader, percentEl, onComplete, waitFor } = {})
     release(); onComplete?.()
   }
   ctx.add(() => {
-    if (prefersReducedMotion()) { finish(); return }
     const $ = (sel) => preloader.querySelector(sel)
     const words = [1, 2, 3, 4].map((n) => $(`.new-preloader_title_w${n}`))
     const logo = $('[data-preloader-logo]'), box = $('.new-preloader_img')
-    const loader = $('.new-preloader_loader')
     gsap.set(preloader, { display: 'block', opacity: 1 })
     gsap.set(preloader.querySelectorAll('[data-prevent-flicker]'), { visibility: 'visible' })
+    if (prefersReducedMotion()) {
+      state.value = 100
+      waitFor().then(finish)
+      return
+    }
     const rect = (el) => el?.getBoundingClientRect()
     const p1 = rect($('.new-preloader_title-p1')), logoP1 = rect($('.new-preloader_logo_p1')), logoP2 = rect($('.new-preloader_logo_p2'))
     const own = words.map(rect), logoOwn = rect(logo)
@@ -95,23 +104,22 @@ export function runPreloader({ preloader, percentEl, onComplete, waitFor } = {})
     // logo in
     T(logo, { y: ly0, opacity: 1, duration: 0.94, ease: EASE.out }, 0)
     // counter and loader
-    const state = { value: 0 }
     const count = gsap.timeline()
     COUNT.slice(1).forEach(([t, v], i) => count.to(state, { value: v, duration: t - COUNT[i][0], ease: 'none' }))
-    count.eventCallback('onUpdate', () => {
-      if (percentEl) percentEl.textContent = `${String(Math.round(state.value)).padStart(2, '0')}%`
-      loader?.style.setProperty('--progress', state.value / 100)
-    })
+    count.eventCallback('onUpdate', update)
     tl.add(count, 1.196)
     // logo flies to the header, then across
     T(logo, { x: lx0, y: ly1, scale: 1, duration: 1.19 }, 1.196)
     T(logo, { x: 0, duration: 1.03 }, 2.873)
     // words slide into their columns
     ;[[1.374, 1.065], [1.507, 1.0], [1.656, 0.9], [1.857, 0.75]].forEach(([at, d], i) => T(words[i], { x: 0, y: 0, opacity: 1, duration: d }, at))
-    tl.call(() => { video.play().catch(() => {}) }, null, 2.2)
     tl.call(() => {
+      onPreview(true)
+      if (video.src) video.play().catch(() => {})
+    }, null, 2.2)
+    tl.call(() => {
+      onPreview(false)
       video.pause()
-      heroVideo?.play().catch(() => {})
     }, null, 5.25)
     T(words[0], { x: tx[0], y: dy[0], duration: 0.7 }, 3.057)
     T(words[1], { x: tx[1], y: dy[1], duration: 0.7 }, 3.057)
@@ -124,6 +132,7 @@ export function runPreloader({ preloader, percentEl, onComplete, waitFor } = {})
     tl.eventCallback('onComplete', async () => {
       await waitFor?.()
       if (disposed) return
+      heroVideo?.play().catch(() => {})
       // Browser scroll restoration can run after hydration, behind the loader.
       if (heroVideo && (!location.hash || location.hash === '#hero')) scrollToTop()
       ctx.add(() => {
@@ -186,5 +195,11 @@ export function runPreloader({ preloader, percentEl, onComplete, waitFor } = {})
       })
     })
   })
-  return () => { disposed = true; video.pause(); floatingMark?.remove(); release(); ctx.revert() }
+  return {
+    progress(value) {
+      available = Math.max(available, value)
+      update()
+    },
+    dispose() { disposed = true; video.pause(); floatingMark?.remove(); release(); ctx.revert() },
+  }
 }
