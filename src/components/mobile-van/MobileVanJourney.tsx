@@ -124,7 +124,6 @@ export default function MobileVanJourney() {
   const state = useRef<JourneyState>({ progress: 0, invalidate: null });
   const follow = useRef<() => void>(() => {});
   const override = useRef<number | null>(null);
-  const [near, setNear] = useState(false);
   const [ready, setReady] = useState(false);
   const [layout, setLayout] = useState<"desktop" | "mobile">("desktop");
   const [readout, setReadout] = useState("");
@@ -144,21 +143,6 @@ export default function MobileVanJourney() {
   );
   const clean = debug && new URLSearchParams(location.search).has("clean");
   const mode: "live" | "static" = reduced || failed ? "static" : "live";
-
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el || mode !== "live") return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        io.disconnect();
-        setNear(true);
-      },
-      { rootMargin: "900px 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [mode]);
 
   const onReady = useCallback(() => setReady(true), []);
   useEffect(() => {
@@ -299,7 +283,7 @@ export default function MobileVanJourney() {
   );
   const viewer = dialog(
     <>
-      {((near && mode === "live") || tour) && (
+      {(mode === "live" || tour) && (
         <SceneBoundary onFailure={() => setFailed(true)}>
           <Scene
             state={state}
@@ -317,9 +301,7 @@ export default function MobileVanJourney() {
           className={styles.poster}
           style={{
             opacity: ready ? 0 : 1,
-            backgroundImage: near
-              ? "url(/images/van-journey-0.webp)"
-              : undefined,
+            backgroundImage: "url(/images/van-journey-0.webp)",
           }}
         />
       )}
@@ -389,6 +371,7 @@ export default function MobileVanJourney() {
         className={styles.pin}
         data-journey=""
         data-ready={ready}
+        data-asset-pending={!ready || (!houseReady && !houseFailed) ? 'journey' : undefined}
       >
         {viewer}
         <JourneyContent ref={copyRef} tourButton={button} />

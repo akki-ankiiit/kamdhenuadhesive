@@ -57,6 +57,12 @@ function Controller({
 }) {
   const invalidate = useThree((s) => s.invalidate);
   const rigRef = useRef<VanRig | null>(null);
+  const [environmentReady, setEnvironmentReady] = useState(false);
+  const [rigReady, setRigReady] = useState(false);
+  const onEnvironment = useCallback(() => setEnvironmentReady(true), []);
+  useEffect(() => {
+    if (environmentReady && rigReady) onReady();
+  }, [environmentReady, rigReady, onReady]);
   const keyRef = useRef<DirectionalLight>(null);
   const poseRef = useRef<VanPose>(createPose());
   const cameraDebug = useRef({
@@ -75,10 +81,10 @@ function Controller({
   const onRig = useCallback(
     (rig: VanRig) => {
       rigRef.current = rig;
-      onReady();
+      setRigReady(true);
       invalidate();
     },
-    [invalidate, onReady],
+    [invalidate],
   );
 
   useFrame(() => {
@@ -123,9 +129,9 @@ function Controller({
         <MobileVanModel onRig={onRig} />
       </Suspense>
       <AsphaltRoad />
-      <Environment />
+      <Environment onReady={onEnvironment} />
       <OptionalAsset onFailure={onHouseFailure}>
-        <House state={state} touring={!!tour} onReady={onHouseReady} />
+        <House onReady={onHouseReady} />
       </OptionalAsset>
       {tour ? (
         <TourCamera {...tour} />

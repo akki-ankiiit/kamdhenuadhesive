@@ -35,8 +35,7 @@ export default function Standard() {
           <div className="lg:col-span-7">
             <Reveal delay={0.06}>
               <h2
-                className="text-balance leading-[1.08] tracking-[-0.02em]"
-                style={{ fontSize: "clamp(28px, 3.3vw, 46px)" }}
+                className="text-balance text-[38px] leading-[1.08] tracking-[-0.02em] md:text-[length:clamp(28px,3.3vw,46px)]"
               >
                 The right bond for
                 <br />

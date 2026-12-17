@@ -1,14 +1,10 @@
 "use client";
-import { useLayoutEffect, useState } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useLayoutEffect } from "react";
 import { useJourneyModel } from "./lib/journeyLoader";
 import type { Mesh, Material } from "three";
 import { HOUSE } from "./lib/journeyConfig";
 
-/** Progress at which the house starts loading: late enough not to compete with the first stops. */
-const LOAD_AT = 0.38;
-
-function HouseModel({ onReady }: { onReady: () => void }) {
+export default function House({ onReady }: { onReady: () => void }) {
   const { scene } = useJourneyModel(HOUSE.model);
   useLayoutEffect(() => {
     scene.traverse((node) => {
@@ -48,21 +44,4 @@ function HouseModel({ onReady }: { onReady: () => void }) {
       />
     </group>
   );
-}
-
-/** The Bondure material house at the end of the drive, mounted once the journey nears it. */
-export default function House({
-  state,
-  touring,
-  onReady,
-}: {
-  onReady: () => void;
-  touring: boolean;
-  state: React.RefObject<{ progress: number }>;
-}) {
-  const [active, setActive] = useState(false);
-  useFrame(() => {
-    if (!active && state.current.progress > LOAD_AT) setActive(true);
-  });
-  return active || touring ? <HouseModel onReady={onReady} /> : null;
 }
