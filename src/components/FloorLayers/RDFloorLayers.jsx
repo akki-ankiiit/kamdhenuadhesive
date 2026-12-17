@@ -308,19 +308,10 @@ export default function RDFloorLayers({ copy }) {
         .catch(() => !disposed && setStatus("error"));
     };
 
-    const lazy = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        lazy.disconnect();
-        start();
-      },
-      { rootMargin: "400px 0px" },
-    );
-    lazy.observe(host);
+    start();
 
     return () => {
       disposed = true;
-      lazy.disconnect();
       cleanup();
     };
   }, []);
@@ -359,7 +350,7 @@ export default function RDFloorLayers({ copy }) {
         onPointerEnter={(e) => e.pointerType === "mouse" && setStageHover(true)}
         onPointerLeave={() => setStageHover(false)}
       >
-        <div ref={hostRef} className={`rd-floor__canvas-host is-${status}`} role="img" aria-label={copy.stageLabel} />
+        <div ref={hostRef} data-asset-pending={status === 'idle' || status === 'loading' ? 'floor' : undefined} className={`rd-floor__canvas-host is-${status}`} role="img" aria-label={copy.stageLabel} />
         <div className="rd-floor__labels">
           {layerList.map((layer, i) => (
             <button

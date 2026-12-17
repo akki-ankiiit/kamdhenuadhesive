@@ -41,7 +41,6 @@ export default function BagCarousel3D({
     const el = host.current;
     if (!el) return;
     let disposed = false;
-    let started = false;
     let cleanup = () => {};
     const fail = () => {
       if (!disposed) live.current.onError?.();
@@ -236,12 +235,10 @@ export default function BagCarousel3D({
           return holder;
         };
 
-        // Prioritise the selected bag and its neighbours. Don't block the first
-        // render on the other eight downloads, or continue fetching off screen.
+        // Load the whole range with bounded concurrency before opening the page.
         const pending = new Set(sources.keys());
         let inFlight = 0;
         let visible = false;
-        let nearby = false;
         const loadBag = async (i: number) => {
           const source = sources[i];
           let object: Object3D | undefined;
@@ -295,14 +292,13 @@ export default function BagCarousel3D({
             performance.now() - (i === live.current.activeIndex ? 600 : 0);
         };
         const pump = () => {
-          while (!disposed && nearby && pending.size && inFlight < 2) {
+          while (!disposed && pending.size && inFlight < 3) {
             const active = live.current.activeIndex;
             const distance = (i: number) =>
               Math.min(mod(i - active, N), mod(active - i, N));
             const i = Array.from(pending).reduce((best, n) =>
               distance(n) < distance(best) ? n : best,
             );
-            if (!visible && distance(i) > 0) break;
             pending.delete(i);
             inFlight++;
             loadBag(i)
@@ -373,17 +369,9 @@ export default function BagCarousel3D({
         canvas.addEventListener("pointerup", up);
         canvas.addEventListener("pointercancel", up);
 
-        const preload = new IntersectionObserver(
-          ([entry]) => {
-            nearby = entry.isIntersecting;
-            pump();
-          },
-          { rootMargin: "400px" },
-        );
-        preload.observe(el);
+        pump();
         const io = new IntersectionObserver(([entry]) => {
           visible = entry.isIntersecting;
-          pump();
         });
         io.observe(el);
 
@@ -393,7 +381,7 @@ export default function BagCarousel3D({
         canvas.addEventListener("webglcontextlost", fail);
         const frame = (now: number) => {
           raf = requestAnimationFrame(frame);
-          if (!visible || document.hidden) {
+          if ((!visible && (presented || pending.size || inFlight)) || document.hidden) {
             last = now;
             return;
           }
@@ -421,7 +409,7 @@ export default function BagCarousel3D({
             bag.pivot.position.y = Math.sin(t * 1.2) * 0.025 * sway;
           }
           renderer.render(scene, camera);
-          if (!presented && bags[live.current.activeIndex]?.pivot.visible) {
+          if (!presented && !pending.size && !inFlight && bags[live.current.activeIndex]?.pivot.visible) {
             presented = true;
             live.current.onReady?.();
           }
@@ -433,7 +421,6 @@ export default function BagCarousel3D({
           canvas.removeEventListener("webglcontextlost", fail);
           resizeObserver.disconnect();
           io.disconnect();
-          preload.disconnect();
           canvas.removeEventListener("pointerdown", down);
           canvas.removeEventListener("pointermove", move);
           canvas.removeEventListener("pointerup", up);
@@ -462,20 +449,9 @@ export default function BagCarousel3D({
       }
     }
 
-    const begin = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !started) {
-          started = true;
-          begin.disconnect();
-          start();
-        }
-      },
-      { rootMargin: "120px 0px" },
-    );
-    begin.observe(el);
+    start();
     return () => {
       disposed = true;
-      begin.disconnect();
       cleanup();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

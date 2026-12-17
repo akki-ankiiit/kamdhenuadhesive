@@ -50,7 +50,7 @@ export default function HeroSection() {
                               src={HERO.video}
                               className="video"
                               poster="/videos/hero-poster.webp"
-                              preload="none"
+                              preload="auto"
                               disablePictureInPicture
                               aria-label="Kamdhenu Adhesive tile adhesive application"
                             />

@@ -158,7 +158,7 @@ export default function VideoCarousel() {
     <section data-bg="light" className="wrap section" aria-labelledby="video-guides-heading">
       <div className="flex items-end justify-between gap-4 md:gap-6">
         <div className="min-w-0">
-          <h2 id="video-guides-heading" className="!mb-3 !text-[clamp(26px,2.6vw,38px)] !leading-[1.1]">
+          <h2 id="video-guides-heading" className="!mb-3 !text-[36px] md:!text-[clamp(26px,2.6vw,38px)] !leading-[1.1]">
             Watch and learn
           </h2>
           <p className="!m-0 max-w-xl !text-sm !leading-relaxed">Technical tests, events and reviews from people who use Kamdhenu Adhesive.</p>

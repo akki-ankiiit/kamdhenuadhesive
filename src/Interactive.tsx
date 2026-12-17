@@ -157,6 +157,7 @@ function Range({ items }: { items: Product[] }) {
   return (
     <div
       className="range"
+      data-asset-pending={!ready && !fallback ? 'catalogue' : undefined}
       role="region"
       aria-roledescription="carousel"
       aria-label="Product catalogue"

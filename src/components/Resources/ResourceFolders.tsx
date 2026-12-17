@@ -13,7 +13,7 @@ const FOLDERS = [
 export default function ResourceFolders({ studies }: { studies: Study[] }) {
   return (
     <section data-bg="light" className="wrap section !my-8 md:!my-10" aria-labelledby="resource-folders">
-      <h2 id="resource-folders" className="!mb-8 text-center !text-[clamp(26px,2.6vw,38px)] !leading-[1.1]">
+      <h2 id="resource-folders" className="!mb-8 text-center !text-[36px] md:!text-[clamp(26px,2.6vw,38px)] !leading-[1.1]">
         Everything you need, in one folder
       </h2>
       <p className="mx-auto !mb-6 max-w-xl text-center !text-sm !leading-relaxed">Real projects, real results. Open a folder to see how Kamdhenu adhesives and grouts perform on site.</p>
