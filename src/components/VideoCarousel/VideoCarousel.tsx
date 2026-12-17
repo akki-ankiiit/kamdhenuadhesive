@@ -156,21 +156,21 @@ export default function VideoCarousel() {
 
   return (
     <section data-bg="light" className="wrap section" aria-labelledby="video-guides-heading">
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <div>
+      <div className="flex items-end justify-between gap-4 md:gap-6">
+        <div className="min-w-0">
           <h2 id="video-guides-heading" className="!mb-3 !text-[clamp(26px,2.6vw,38px)] !leading-[1.1]">
             Watch and learn
           </h2>
           <p className="!m-0 max-w-xl !text-sm !leading-relaxed">Technical tests, events and reviews from people who use Kamdhenu Adhesive.</p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex shrink-0 gap-2 md:gap-3">
           {([-1, 1] as const).map((d) => (
             <button
               key={d}
               type="button"
               onClick={() => move(d)}
               aria-label={d === -1 ? "Previous video" : "Next video"}
-              className="grid size-14 place-items-center rounded-full border border-[var(--carbon)]/20 text-[var(--carbon)] transition-[background-color,color,transform] duration-200 hover:bg-[var(--carbon)] hover:text-white active:scale-95"
+              className="grid size-10 place-items-center md:size-14 rounded-full border border-[var(--carbon)]/20 text-[var(--carbon)] transition-[background-color,color,transform] duration-200 hover:bg-[var(--carbon)] hover:text-white active:scale-95"
             >
               <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d={d === -1 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
