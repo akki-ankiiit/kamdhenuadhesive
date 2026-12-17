@@ -204,7 +204,7 @@ export default function PaperFlowHero({
       setStageH(
         scroller
           ? scroller.clientHeight
-          : Math.round(window.innerHeight * (window.innerWidth < 768 ? 0.8 : 1)),
+          : Math.round(window.innerHeight * (window.innerWidth < 768 ? 0.74 : 1)),
       );
     measure();
     const ro = new ResizeObserver(measure);
@@ -343,7 +343,7 @@ export default function PaperFlowHero({
     let frame = { width: 1, height: 1 };
     const panelOf = () =>
       frame.width < 768
-        ? { x: 0, y: 0, w: frame.width, h: frame.height * 0.52 }
+        ? { x: 0, y: 0, w: frame.width, h: frame.height * 0.58 }
         : { x: 0, y: 0, w: frame.width * 0.49, h: frame.height };
 
     // carousel, wall and who goes where
@@ -627,7 +627,7 @@ export default function PaperFlowHero({
         <div ref={canvasBoxRef} className="absolute inset-0" />
         <div
           ref={asideRef}
-          className="pointer-events-none invisible absolute inset-x-0 top-[54%] bottom-0 flex items-start p-6 opacity-0 md:inset-0 md:items-center md:pl-[55%]"
+          className="pointer-events-none invisible absolute inset-x-0 top-[60%] bottom-0 flex items-start px-6 pt-6 pb-2 opacity-0 md:inset-0 md:p-6 md:items-center md:pl-[55%]"
         >
           {aside}
         </div>

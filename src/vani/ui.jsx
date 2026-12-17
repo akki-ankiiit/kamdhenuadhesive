@@ -112,6 +112,31 @@ export function Img({ file, srcSetFiles, sizes, alt = "", ...rest }) {
 export function Video({ src, sources, poster, className, ...rest }) {
   const ref = useRef(null);
   const [reducedMotion, setReduced] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!src) return;
+    // Fetch once: the browser can report canplaythrough before a remote MP4
+    // has finished downloading. A local blob also keeps the first loop seamless.
+    const video = ref.current;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let url;
+    fetch(src, { signal }).then(response => {
+      if (!response.ok) throw new Error(`Video unavailable: ${response.status}`);
+      return response.blob();
+    }).then(blob => {
+      if (signal.aborted) return;
+      url = URL.createObjectURL(blob);
+      video.src = url;
+      if (video.preload === 'none') setReady(true);
+    }).catch(() => {
+      if (!signal.aborted) setReady(true); // Keep the poster on failure.
+    });
+    return () => {
+      controller.abort();
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [src]);
   useEffect(() => {
     const v = ref.current;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -119,6 +144,7 @@ export function Video({ src, sources, poster, className, ...rest }) {
     setReduced(motion.matches);
     if (!v || !("IntersectionObserver" in window)) return;
     let visible = false;
+    const main = v.closest('main');
     const update = () => {
       const preload = motion.matches ? (poster ? "none" : "metadata") : rest.preload || "auto";
       if (v.preload !== preload) {
@@ -126,7 +152,7 @@ export function Video({ src, sources, poster, className, ...rest }) {
         if (motion.matches) v.load();
       }
       v.autoplay = !motion.matches && Boolean(rest.autoPlay);
-      if (visible && !motion.matches) v.play().catch(() => {});
+      if (visible && !motion.matches && !main?.inert && v.readyState >= 1) v.play().catch(() => {});
       else v.pause();
     };
     const io = new IntersectionObserver(
@@ -137,9 +163,14 @@ export function Video({ src, sources, poster, className, ...rest }) {
       { threshold: 0.01 },
     );
     io.observe(v);
+    v.addEventListener('loadedmetadata', update);
+    const observer = new MutationObserver(update);
+    if (main) observer.observe(main, { attributes: true, attributeFilter: ['inert'] });
     motion.addEventListener("change", update);
     return () => {
       io.disconnect();
+      v.removeEventListener('loadedmetadata', update);
+      observer.disconnect();
       motion.removeEventListener("change", update);
       v.pause();
     };
@@ -153,7 +184,9 @@ export function Video({ src, sources, poster, className, ...rest }) {
       muted
       loop
       poster={poster}
-      src={src}
+      data-asset-pending={src && !ready ? 'video' : undefined}
+      onLoadedMetadata={() => setReady(true)}
+      onError={() => setReady(true)}
       {...rest}
       autoPlay={!reducedMotion && rest.autoPlay}
       preload={reducedMotion ? (poster ? "none" : "metadata") : rest.preload}
