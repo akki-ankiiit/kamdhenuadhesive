@@ -188,25 +188,24 @@ export default function PaperFlowHero({
   const asideRef = useRef<HTMLDivElement>(null);
   const [stageH, setStageH] = useState(0);
   const [staticWall, setStaticWall] = useState(false);
+  const [atlasReady, setAtlasReady] = useState(false);
   const [three, setThree] = useState<typeof import("three") | null>(null);
   const imageKey = images.join("|");
 
   useEffect(() => {
-    const root = rootRef.current;
-    if (!root || three || staticWall) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      import("three").then(setThree).catch(() => setStaticWall(true));
-    }, { root: scroller, rootMargin: '1400px 0px' });
-    observer.observe(root);
-    return () => observer.disconnect();
-  }, [three, staticWall, scroller]);
+    import("three").then(setThree).catch(() => setStaticWall(true));
+  }, []);
 
   // the stage is as tall as the scroller's viewport
   useEffect(() => {
     if (staticWall) return;
-    const measure = () => setStageH(scroller ? scroller.clientHeight : window.innerHeight);
+    // on phones the aside is short, so a shorter stage avoids blank space under it
+    const measure = () =>
+      setStageH(
+        scroller
+          ? scroller.clientHeight
+          : Math.round(window.innerHeight * (window.innerWidth < 768 ? 0.8 : 1)),
+      );
     measure();
     const ro = new ResizeObserver(measure);
     if (scroller) ro.observe(scroller);
@@ -280,6 +279,14 @@ export default function PaperFlowHero({
         uploadFn();
       }, 250);
     };
+    let remaining = pictures.length;
+    const settled = () => {
+      if (--remaining === 0) {
+        window.clearTimeout(uploadTimer);
+        uploadFn();
+        setAtlasReady(true);
+      }
+    };
     pictures.forEach((src, i) => {
       const img = new Image();
       img.crossOrigin = "anonymous";
@@ -299,7 +306,9 @@ export default function PaperFlowHero({
         ctx.drawImage(img, x + (innerW - w) / 2, y + (innerH - h) / 2, w, h);
         ctx.restore();
         queueUpload();
+        settled();
       };
+      img.onerror = settled;
       img.src = src;
       loaded.push(img);
     });
@@ -580,7 +589,7 @@ export default function PaperFlowHero({
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       window.clearTimeout(uploadTimer);
-      for (const img of loaded) img.onload = null;
+      for (const img of loaded) img.onload = img.onerror = null;
       geometry.dispose();
       plane.dispose();
       material.dispose();
@@ -610,6 +619,7 @@ export default function PaperFlowHero({
   return (
     <div
       ref={rootRef}
+      data-asset-pending={images.length && !atlasReady ? 'gallery' : undefined}
       className={`relative ${className}`}
       style={{ height: h ? h * (SCROLL + 1) : `${(SCROLL + 1) * 100}svh`, background }}
     >

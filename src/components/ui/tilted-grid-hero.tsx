@@ -186,10 +186,6 @@ export function TiltedGridHero({
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-  React.useEffect(() => {
-    if (!nearby) return;
-    for (const { src } of images) new Image().src = src;
-  }, [images, nearby]);
 
   const { columns, sweep, unit, limit } =
     layout ?? measure(1200, 560, tileHeight, aspectRatio, gap, bend);
@@ -231,6 +227,7 @@ export function TiltedGridHero({
   return (
     <div
       ref={ref}
+      data-preload-images={JSON.stringify(images.map(image => image.src))}
       className={cn("relative overflow-hidden", className)}
       {...props}
       style={{ containerType: "size", ...props.style }}

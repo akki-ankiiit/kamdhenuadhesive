@@ -28,6 +28,13 @@ export default function LoadingScreen({ main, setLoading }) {
       image.loading = 'eager';
       return image.decode();
     });
+    for (const group of root.querySelectorAll('[data-preload-images]')) {
+      for (const src of JSON.parse(group.dataset.preloadImages)) {
+        const image = new Image();
+        image.src = src;
+        images.push(image.decode());
+      }
+    }
     const videos = Array.from(root.querySelectorAll('video[src]'), video => {
       if (video.readyState === 4 || video.error || video.preload === 'none') return;
       return new Promise(resolve => {

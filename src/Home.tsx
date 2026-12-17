@@ -1,7 +1,6 @@
 "use client";
 import {
   Component,
-  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -10,9 +9,7 @@ import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useInView } from "motion/react";
 const motionQuery = "(prefers-reduced-motion: reduce)";
-const noSubscription = () => () => {};
 function listenMotion(update: () => void) {
   const query = window.matchMedia(motionQuery);
   query.addEventListener("change", update);
@@ -82,22 +79,15 @@ class ViewerBoundary extends Component<{
   }
 }
 export function Pack({ slug }: { slug: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const visible = useInView(ref);
   const reduced = useReducedMotion();
   const [ready, set] = useState(false);
   const [rotation, turn] = useState(0);
   const [failed, fail] = useState(false);
-  const [enabled, enable] = useState(false);
-  // Touch devices cannot hover to initialise the viewer before the first drag.
-  const touch = useSyncExternalStore(noSubscription, () => matchMedia('(hover: none)').matches, () => false);
-  const live = (enabled || touch) && visible && !reduced && !failed;
+  const live = !reduced && !failed;
   return (
     <div
       className="pack"
-      ref={ref}
-      onPointerEnter={() => enable(true)}
-      onFocus={() => enable(true)}
+      data-asset-pending={live && !ready ? 'product' : undefined}
     >
       <Image
         src={`/images/products/${slug}.webp`}
@@ -112,7 +102,6 @@ export function Pack({ slug }: { slug: string }) {
           aria-label="Rotate packaging with left and right arrows or drag"
           className="turn"
           onClick={(e) => {
-            enable(true);
             if (e.detail === 0) turn((a) => a + Math.PI / 2);
           }}
           onKeyDown={(e) => {

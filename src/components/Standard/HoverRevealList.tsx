@@ -185,19 +185,6 @@ export default function HoverRevealList({
     {scope: rootRef},
   )
 
-  // Warm the hover images shortly before the list enters view.
-  useEffect(() => {
-    const root = rootRef.current
-    if (!root) return
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
-      observer.disconnect()
-      for (const item of items) new Image().src = item.image
-    }, {rootMargin: '600px'})
-    observer.observe(root)
-    return () => observer.disconnect()
-  }, [items])
-
   /* ---- photo swap: the newest layer opens out of the centre ---- */
   useGSAP(
     () => {
@@ -313,6 +300,7 @@ export default function HoverRevealList({
   return (
     <div
       ref={rootRef}
+      data-preload-images={JSON.stringify(items.map(item => item.image))}
       className={`@container h-full w-full overflow-hidden text-(--fg) antialiased select-none ${className}`}
       style={{background, '--bg': background, '--fg': foreground, '--accent': accent} as CSSProperties}
     >
