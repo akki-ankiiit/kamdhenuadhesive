@@ -1,0 +1,134 @@
+/* Navigation and button system (loaded after atelier.css).
+   Buttons are black or white only: black on light surfaces, white on dark ones. */
+:root {
+  --ink: #000000;
+  --btn-black: #000000;
+  --btn-white: #ffffff;
+}
+
+/* ---------- buttons ---------- */
+body .btn,
+body .btn.orange {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 28px;
+  border-radius: 14px;
+  border: 1px solid var(--btn-black);
+  background: var(--btn-black);
+  color: var(--btn-white);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+  backdrop-filter: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.16s var(--ease);
+}
+body .btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+body .btn.outline {
+  background: transparent;
+  color: var(--btn-black);
+}
+
+/* On dark surfaces the pair flips: white buttons, with black as the secondary. */
+body .hx .btn,
+body .hero .btn.orange,
+body footer .btn,
+body footer .btn.orange,
+body .science .btn,
+body .science .btn.orange {
+  background: var(--btn-white);
+  color: var(--btn-black);
+  border-color: var(--btn-white);
+}
+body .hx .btn.hx-ghost,
+body .hero .btn.outline {
+  background: var(--btn-black);
+  color: var(--btn-white);
+  border-color: var(--btn-white);
+  backdrop-filter: none;
+}
+body .btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+body .btn:focus-visible {
+  outline: 2px solid var(--btn-black);
+  outline-offset: 3px;
+}
+body .hx .btn:focus-visible,
+body footer .btn:focus-visible,
+body .science .btn:focus-visible,
+body header.siteNav[data-overlay="true"] .btn:focus-visible {
+  outline-color: var(--btn-white);
+}
+@media (hover: hover) and (pointer: fine) {
+  body .btn:hover,
+  body .btn.orange:hover {
+    background: var(--btn-white);
+    color: var(--btn-black);
+    border-color: var(--btn-black);
+    transform: translateY(-1px);
+  }
+  body .btn.outline:hover {
+    background: var(--btn-black);
+    color: var(--btn-white);
+  }
+  body .hx .btn:hover,
+  body .hero .btn.orange:hover,
+  body footer .btn:hover,
+  body footer .btn.orange:hover,
+  body .science .btn:hover,
+  body .science .btn.orange:hover {
+    background: var(--btn-black);
+    color: var(--btn-white);
+    border-color: var(--btn-white);
+  }
+  body .hx .btn.hx-ghost:hover,
+  body .hero .btn.outline:hover {
+    background: var(--btn-white);
+    color: var(--btn-black);
+    border-color: var(--btn-white);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .btn {
+    transition: none;
+  }
+  body .btn:hover,
+  body .btn:active {
+    transform: none;
+  }
+}
+
+/* Other button-like controls stay neutral as well. */
+.filters [aria-pressed="true"] {
+  border-color: var(--btn-black);
+  color: var(--btn-black);
+}
+.row [aria-expanded="true"] {
+  color: var(--btn-black);
+}
+@media (hover: hover) and (pointer: fine) {
+  .filters button:hover,
+  .row button:hover {
+    color: var(--btn-black);
+  }
+  .controls button:hover {
+    background: var(--btn-black);
+    border-color: var(--btn-black);
+    color: var(--btn-white);
+  }
+}
+

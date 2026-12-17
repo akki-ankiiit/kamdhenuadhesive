@@ -1,0 +1,87 @@
+/* Design tokens the floor section needs. Skip this file if your project already defines --bd-* tokens. */
+:root {
+  --bd-ink: #231b1c;
+  --bd-graphite: #5f5a55;
+  --bd-stone: #8f8a83;
+  --bd-concrete: #cfcbc4;
+  --bd-line: #dedbd5;
+  --bd-cement: #e9e7e2;
+  --bd-paper: #f6f5f2;
+  --bd-white: #ffffff;
+  --bd-maroon: #102344;
+
+  --bd-font-serif: var(--crimson), "Crimson Pro", "Times New Roman", serif;
+  --bd-font-sans: var(--dm), "DM Sans", system-ui, sans-serif;
+  --bd-text-h2: clamp(1.75rem, 0.95rem + 2.4vw, 3.33rem);
+  --bd-text-h4: clamp(1.272rem, 0.9rem + 0.9vw, 1.618rem);
+  --bd-text-ui: 0.9375rem;
+  --bd-text-small: 0.875rem;
+  --bd-leading-body: 1.6;
+  --bd-weight-medium: 500;
+
+  --bd-space-2: 0.5rem;
+  --bd-space-3: 0.8125rem;
+  --bd-space-4: 1.3125rem;
+  --bd-space-5: 2.125rem;
+  --bd-space-6: 3.4375rem;
+  --bd-space-7: 5.5625rem;
+  --bd-radius-3: 8px;
+  --bd-hairline: 1px solid var(--bd-line);
+  --bd-dur-3: 260ms;
+  --bd-dur-4: 420ms;
+  --bd-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --bd-margin: 1.25rem;
+  --bd-max: 84rem;
+}
+
+.floor-section {
+  padding-block: var(--bd-space-6);
+  background: var(--bd-cement);
+  color: var(--bd-ink);
+  font-family: var(--bd-font-sans);
+}
+
+.floor-section__wrap {
+  width: 100%;
+  max-width: calc(var(--bd-max) + var(--bd-margin) * 2);
+  margin-inline: auto;
+  padding-inline: var(--bd-margin);
+}
+
+.floor-section__head {
+  display: grid;
+  justify-items: center;
+  gap: var(--bd-space-2);
+  margin-bottom: var(--bd-space-5);
+  text-align: center;
+}
+
+.floor-section__title {
+  max-width: 22ch;
+  margin: 0;
+  font-family: var(--bd-font-serif);
+  font-size: var(--bd-text-h2);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.floor-section__lead {
+  max-width: 40ch;
+  margin: 0;
+  color: var(--bd-graphite);
+  font-size: var(--bd-text-ui);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+@media (min-width: 900px) {
+  .floor-section {
+    padding-block: var(--bd-space-7);
+  }
+}
+
+@media (min-width: 640px) {
+  :root { --bd-margin: 2rem; }
+}

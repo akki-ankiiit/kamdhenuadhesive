@@ -1,0 +1,126 @@
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.dialog {
+  width: min(1100px, calc(100vw - 32px));
+  height: min(900px, calc(100dvh - 32px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  color: var(--carbon);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.35);
+  opacity: 0;
+  transform: scale(0.97);
+  transition:
+    opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1),
+    transform 0.2s cubic-bezier(0.23, 1, 0.32, 1),
+    overlay 0.2s allow-discrete,
+    display 0.2s allow-discrete;
+}
+.dialog[open] {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+.dialog::backdrop {
+  background: rgb(10 10 10 / 0.6);
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 12px 12px 20px;
+  border-bottom: 1px solid #1a1a1914;
+}
+.bar h3 {
+  margin: 0;
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.1;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.download,
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 500;
+  transition: background-color 0.15s, color 0.15s, transform 0.15s;
+}
+.download {
+  padding: 0 18px;
+  background: var(--carbon);
+  color: #fff;
+}
+.close {
+  width: 44px;
+  border: 1px solid #1a1a1933;
+  background: #fff;
+  color: var(--carbon);
+}
+.close:hover {
+  background: #f1f1ee;
+}
+.download:active,
+.close:active {
+  transform: scale(0.96);
+}
+.download svg,
+.close svg {
+  width: 20px;
+  height: 20px;
+}
+.frame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #f1f1ee;
+}
+@media (max-width: 600px) {
+  .dialog {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .download span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog {
+    transition: none;
+    transform: none;
+  }
+}

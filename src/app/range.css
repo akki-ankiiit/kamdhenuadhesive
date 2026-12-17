@@ -1,0 +1,232 @@
+.rangeStage {
+  position: relative;
+  width: 100%;
+  height: clamp(18rem, 32vw, 28rem);
+  display: grid;
+  place-items: center;
+}
+.rangeStage > img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+}
+.bagRing {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+.bagRing.is-dragging {
+  cursor: grabbing;
+}
+.ring-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.range {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.overview {
+  display: flow-root;
+  background: transparent;
+}
+.catalogueHead {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  margin-bottom: clamp(32px, 4vw, 56px);
+  text-align: center;
+}
+.catalogue .catalogueHead h2,
+.catalogue .catalogueHead p {
+  margin: 0;
+}
+.catalogue .catalogueHead p {
+  max-width: 44ch;
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.5;
+}
+.rangeInfo {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 520px;
+  margin-top: -20px;
+  animation: enter 0.45s var(--ease);
+}
+.rangeMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 13px/1 var(--dm), sans-serif;
+  color: var(--grey);
+}
+.rangeMeta em {
+  font: inherit;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--carbon);
+}
+.rangeMeta span {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid #17191d1f;
+}
+.rangeInfo h3 {
+  font-size: clamp(34px, 3vw, 46px);
+}
+.rangeInfo h3 a:hover {
+  opacity: 0.65;
+}
+.rangeInfo p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.rangeInfo .related {
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.rangeInfo .related a,
+.rangeInfo .related .rangeStep {
+  min-height: 46px;
+  padding: 0 22px;
+  gap: 8px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #17191d26;
+  font: 500 15px/1 var(--dm), sans-serif;
+  letter-spacing: -0.005em;
+  color: var(--carbon);
+  transition:
+    transform 0.2s var(--ease),
+    background-color 0.2s;
+}
+.rangeInfo .related a:nth-child(2) {
+  background: var(--carbon);
+  box-shadow: none;
+  color: #fff;
+}
+.rangeInfo .related .rangeStep {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  padding: 0;
+}
+.rangeInfo .related a svg.lucide,
+.rangeInfo .related .rangeStep svg.lucide {
+  width: 17px;
+}
+.rangeInfo .related a:active,
+.rangeInfo .related .rangeStep:active {
+  transform: scale(0.97);
+}
+.rangeNav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+}
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.dots button {
+  height: 24px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+}
+.dots button:after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #17191d33;
+  transition:
+    width 0.3s var(--ease),
+    background-color 0.2s;
+}
+.dots button[aria-current="true"]:after {
+  width: 24px;
+  background: var(--carbon);
+}
+@media (hover: hover) and (pointer: fine) {
+  .dots button:not([aria-current="true"]):hover:after {
+    background: #17191d80;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .rangeInfo .related a:hover,
+  .rangeInfo .related .rangeStep:hover {
+    transform: translateY(-1px);
+  }
+  .rangeInfo .related a:nth-child(2):hover {
+    background: #000;
+  }
+  .rangeInfo .related a:not(:nth-child(2)):hover,
+  .rangeInfo .related .rangeStep:hover {
+    background: var(--stone);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dots button:after,
+  .rangeInfo .related a {
+    transition: none;
+  }
+}
+/* Product Range section: off-white background, full width. */
+.overview {
+  background: #f9f4ee;
+  display: flow-root;
+}
+/* Product Range: smaller title, tighter spacing, everything sits higher. */
+.catalogue.section {
+  margin-top: clamp(40px, 4vw, 64px);
+  margin-bottom: clamp(56px, 6vw, 96px);
+}
+.catalogue .catalogueHead {
+  gap: 10px;
+  margin-bottom: clamp(8px, 1.5vw, 20px);
+}
+.catalogue .catalogueHead h2 {
+  font-size: clamp(30px, 3.2vw, 46px);
+  line-height: 1.1;
+}
+.catalogue .catalogueHead p {
+  font-size: clamp(15px, 1.1vw, 17px);
+}
+@media (max-width: 560px) {
+  .rangeInfo {
+    max-width: 100%;
+  }
+  .rangeInfo .related {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .rangeInfo .related a,
+  .rangeInfo .related button[class*="trigger"] {
+    flex: 0 1 auto;
+    min-height: 42px;
+    padding: 0 14px;
+    gap: 6px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .rangeInfo .related .rangeStep {
+    flex: none;
+    width: 42px;
+    min-height: 42px;
+  }
+}
+@media (max-width: 600px) {
+  .rangeStage {
+    height: 22rem;
+  }
+}

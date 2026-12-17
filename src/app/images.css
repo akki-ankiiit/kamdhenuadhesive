@@ -1,0 +1,22 @@
+/* Images: one simple 1px border and a small radius, replacing the rounded double-line frames. */
+.visual,
+.magazine a > div,
+.video span,
+.productArt {
+  border-radius: 6px;
+}
+.magazine img,
+.prose img {
+  border-radius: 6px;
+}
+.visual:after,
+.magazine a > div:after,
+.video span:after {
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid #10234433;
+  box-shadow: none;
+}
+.productArt {
+  border: 1px solid #10234426;
+}

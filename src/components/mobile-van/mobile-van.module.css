@@ -1,0 +1,421 @@
+.section {
+  position: relative;
+  background: #f5f4ef;
+  color: var(--carbon);
+  font-family: var(--font-sans);
+}
+.pin {
+  position: relative;
+  height: 100svh;
+  min-height: 600px;
+  overflow: clip;
+  background: #f5f4ef;
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+.canvas > div {
+  position: absolute;
+  inset: 0;
+}
+.poster {
+  position: absolute;
+  inset: 0;
+  background: #f5f4ef;
+  background-size: cover;
+  background-position: 72% center;
+  transition: opacity 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
+}
+.copy {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  isolation: isolate;
+  color: #152335;
+}
+.copy [data-active="true"],
+.copy .intro {
+  pointer-events: auto;
+  user-select: text;
+}
+.copy p {
+  color: #2f3a48;
+  text-wrap: pretty;
+}
+.intro em {
+  display: block;
+}
+.intro {
+  position: absolute;
+  left: clamp(32px, 8.5vw, 160px);
+  top: clamp(92px, 12svh, 140px);
+  width: min(40vw, 42rem);
+}
+.intro h2 {
+  margin: 0;
+  font-size: clamp(46px, 4.4vw, 68px);
+  line-height: 1.02;
+  letter-spacing: -0.028em;
+  font-weight: 450;
+}
+.intro p {
+  margin: 18px 0 0;
+  max-width: 28em;
+  font-size: clamp(16px, 1.18vw, 18px);
+  line-height: 1.5;
+}
+.mask {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.mask > span {
+  display: block;
+}
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.step {
+  position: absolute;
+  top: clamp(92px, 12svh, 140px);
+  width: min(32rem, 34vw);
+  pointer-events: none;
+  visibility: hidden;
+}
+.step[data-side="left"] {
+  left: clamp(32px, 8.5vw, 160px);
+}
+.step[data-side="right"] {
+  right: clamp(32px, 6vw, 112px);
+}
+.number {
+  display: block;
+  font-family: var(--serif), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(30px, 2.6vw, 42px);
+  line-height: 1;
+  color: #7a8493;
+}
+.step h3 {
+  margin: 6px 0 0;
+  font-size: clamp(38px, 3.5vw, 56px);
+  line-height: 1.04;
+  letter-spacing: -0.026em;
+  font-weight: 450;
+  text-wrap: balance;
+}
+.step p {
+  margin: 12px 0 0;
+  max-width: 25em;
+  font-size: clamp(16px, 1.18vw, 18px);
+  line-height: 1.5;
+}
+.cta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+  pointer-events: none;
+}
+.cta .explore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #152335;
+  background: #f5f4ef;
+  border: 1px solid #152335;
+  border-radius: 14px;
+  min-height: 46px;
+  padding: 0 18px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.tour {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: #f5f4ef;
+  color: #152335;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Fiber sets pointer-events on its own wrapper. Only the open tour is interactive. */
+.tour:not([open]) .canvas > div {
+  pointer-events: none !important;
+}
+.tour[data-static="true"]:not([open]) {
+  display: none;
+}
+.tour[open] {
+  position: fixed;
+  height: 100dvh;
+  pointer-events: auto;
+  overscroll-behavior: contain;
+}
+.tour[open] .canvas {
+  inset: 0;
+  mask-image: none;
+  touch-action: none;
+  cursor: grab;
+}
+.tour[open] canvas:active {
+  cursor: grabbing;
+}
+.tour button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: inherit;
+}
+.tour button svg {
+  width: 20px;
+  height: 20px;
+}
+.tour .exit,
+.tools {
+  position: absolute;
+  background: #fff;
+  box-shadow: 0 4px 22px #1523351a;
+}
+.exit {
+  right: max(20px, env(safe-area-inset-right));
+  top: calc(20px + env(safe-area-inset-top));
+}
+.tools {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  border-radius: 24px;
+  padding: 6px 10px 12px;
+  max-width: calc(100% - 16px);
+}
+.dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dock select {
+  font: 500 16px var(--dm);
+  color: #152335;
+  width: 158px;
+  text-align: center;
+  cursor: pointer;
+  background: white;
+}
+.tools p {
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.3;
+  color: #525d6b;
+  margin: 0;
+}
+.tour [role="alert"] {
+  position: absolute;
+  inset: 40% 10% auto;
+  text-align: center;
+}
+@media (hover: hover) {
+  .tour button:hover,
+  .cta .explore:hover {
+    background: #152335;
+    color: white;
+  }
+}
+@media (max-width: 480px) {
+  .dock select {
+    width: min(144px, 38vw);
+  }
+  .tools {
+    padding-inline: 5px;
+    width: calc(100% - 16px);
+  }
+  .tools p {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .tour .dock button {
+    width: clamp(32px, 10vw, 44px);
+  }
+  .section .cta > button {
+    font-size: 14px;
+    min-height: 44px;
+    padding: 0 12px;
+  }
+}
+.cta[data-live="true"] {
+  pointer-events: auto;
+}
+@media (min-width: 481px) {
+  .section .cta > button {
+    min-height: 46px;
+    padding: 0 16px;
+    font-size: 15px;
+  }
+}
+.cta button {
+  font-family: var(--dm), sans-serif;
+}
+.debug {
+  position: absolute;
+  z-index: 20;
+  left: 12px;
+  bottom: 12px;
+  width: min(420px, calc(100% - 24px));
+  padding: 10px 12px;
+  background: rgba(21, 35, 53, 0.92);
+  color: #fff;
+  font:
+    12px/1.45 ui-monospace,
+    monospace;
+  pointer-events: auto;
+}
+.debug input {
+  width: 100%;
+}
+.fallback {
+  display: grid;
+  gap: clamp(56px, 8vw, 120px);
+  padding-block: clamp(80px, 10vw, 160px);
+}
+.fallbackIntro h2 {
+  margin: 0;
+  font-size: clamp(34px, 4.4vw, 68px);
+  line-height: 1.02;
+}
+.fallbackIntro p {
+  margin: 24px 0 0;
+  max-width: 28em;
+  font-size: clamp(16px, 1.18vw, 18px);
+  line-height: 1.5;
+}
+.fallbackStep {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 80px);
+}
+.fallbackStep:nth-child(even) > :first-child {
+  order: 2;
+}
+.fallbackStep figure {
+  margin: 0;
+  aspect-ratio: 1;
+  background: #e9e7df;
+  overflow: hidden;
+  position: relative;
+}
+.fallbackStep .number {
+  font-size: clamp(28px, 2.6vw, 42px);
+}
+.fallbackStep h3 {
+  margin: 12px 0 0;
+  font-size: clamp(32px, 3.5vw, 56px);
+  line-height: 1.04;
+}
+.fallbackStep p {
+  margin: 20px 0 0;
+  max-width: 26em;
+  font-size: clamp(16px, 1.18vw, 18px);
+  line-height: 1.5;
+}
+.fallbackStep .cta {
+  pointer-events: auto;
+}
+
+@media (max-width: 860px) {
+  .pin {
+    min-height: 560px;
+  }
+  .poster {
+    background-size: auto 82%;
+    background-repeat: no-repeat;
+  }
+  .canvas {
+    mask-image: linear-gradient(to bottom, transparent, #000 14%);
+    top: 31svh;
+    inset-inline: 0;
+    bottom: 0;
+  }
+  .intro,
+  .step,
+  .step[data-side="left"],
+  .step[data-side="right"] {
+    left: 20px;
+    right: 20px;
+    top: calc(env(safe-area-inset-top, 0px) + clamp(56px, 8svh, 86px));
+    width: auto;
+    translate: 0 0;
+  }
+  .intro h2 {
+    font-size: clamp(34px, 8.6vw, 44px);
+  }
+  .intro p {
+    margin-top: 14px;
+    font-size: 16px;
+    max-width: 24em;
+  }
+  .number {
+    display: inline-block;
+    font-size: 28px;
+    margin-right: 12px;
+    vertical-align: baseline;
+  }
+  .step h3 {
+    display: block;
+    margin-top: 2px;
+    font-size: clamp(32px, 8vw, 40px);
+  }
+  .step p {
+    margin-top: 10px;
+    font-size: 16px;
+  }
+  .cta {
+    margin-top: 14px;
+  }
+  .fallbackStep {
+    grid-template-columns: 1fr;
+  }
+  .fallbackStep:nth-child(even) > :first-child {
+    order: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poster {
+    transition: none;
+  }
+}
+
+@media (min-width: 861px) {
+  .step[data-step="2"] p {
+    max-width: min(26vw, 23em);
+  }
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #f5f4ef;
+  pointer-events: none;
+  font-size: 16px;
+}
+.tour .exit {
+  z-index: 1;
+}

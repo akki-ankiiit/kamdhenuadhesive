@@ -1,0 +1,232 @@
+/* KC-inspired type, photographic framing and scroll-aware navigation. */
+:root {
+  --gold: #99681b;
+  --gold-dark: #7d5414;
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --warm: #f7f7f5;
+}
+body,
+.related {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  background: white;
+}
+::selection {
+  color: white;
+  background: var(--gold);
+}
+:root {
+  --bar: 60px;
+}
+body:not(.film-preview) header.siteNav {
+  position: fixed;
+  width: 100%;
+  height: var(--bar);
+  background: #fffffff5;
+  color: var(--carbon);
+  transition:
+    background-color 0.25s var(--ease-soft),
+    color 0.25s var(--ease-soft),
+    box-shadow 0.25s;
+  box-shadow: 0 1px 0 #1a1a1914;
+}
+body:not(.film-preview) header.siteNav[data-overlay="true"] {
+  background: transparent;
+  color: white;
+  box-shadow: none;
+}
+.siteNav .bar {
+  background: transparent;
+  transition: transform 0.25s var(--ease-soft);
+}
+.siteNav[data-overlay="true"] .bar {
+  transform: translateY(6px);
+}
+body:not(.film-preview) .siteNav .logo {
+  width: clamp(108px, 9vw, 132px);
+}
+body:not(.film-preview) .siteNav .tools .btn {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 16px;
+}
+body:not(.film-preview) .siteNav {
+  font-size: 16px;
+}
+.siteNav .panel {
+  color: var(--carbon);
+}
+.siteNav nav [aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 8px;
+}
+body:not(.film-preview) .siteNav .tools .btn,
+.btn.orange {
+  background: var(--gold);
+  color: white;
+}
+body:not(.film-preview) .siteNav[data-overlay="true"] .tools .btn,
+.hero .btn.outline {
+  background: #ffffff19;
+  backdrop-filter: blur(12px);
+  border: 1px solid #ffffff85;
+  color: white;
+}
+.btn:not(.outline) {
+  font-weight: 600;
+}
+.btn .lucide {
+  transition: transform 0.25s var(--ease-soft);
+}
+body:not(.film-preview) .hero .stage {
+  height: clamp(720px, 100svh, 1080px);
+  padding-top: var(--bar);
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 24%;
+  background: linear-gradient(#090c11a3, transparent);
+  z-index: -1;
+}
+.hero h1 {
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+.hero h1 em {
+  font-size: 0.84em;
+  color: white;
+  line-height: 1.16;
+  padding-right: 0.12em;
+}
+.lineMask {
+  display: block;
+  overflow: hidden;
+  line-height: 1.13;
+  margin-block: -0.16em;
+  padding-block: 0.16em;
+}
+.lineMask > * {
+  display: block;
+  animation: lift 0.65s var(--ease-soft) both;
+}
+.lineMask:nth-child(2) > * {
+  animation-delay: 80ms;
+}
+@keyframes lift {
+  from {
+    transform: translateY(102%);
+    opacity: 0.3;
+  }
+}
+.visual:after,
+.magazine a > div:after,
+.video span:after {
+  position: absolute;
+  content: "";
+  inset: 6px;
+  pointer-events: none;
+  border-radius: 15px;
+  border: 1px solid #f3dca699;
+  box-shadow: 0 0 0 1px #1a1a1920;
+}
+.magazine a > div {
+  overflow: hidden;
+  border-radius: 20px;
+}
+.magazine img {
+  transition: transform 0.5s var(--ease-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  body:not(.film-preview) .siteNav .tools .btn:hover {
+    background: var(--gold-dark);
+  }
+  body:not(.film-preview) .siteNav[data-overlay="true"] .tools .btn:hover,
+  .hero .btn.outline:hover {
+    background: #ffffff38;
+  }
+  .siteNav[data-overlay="true"] nav button:hover,
+  .siteNav[data-overlay="true"] .bar a:not(.btn):hover {
+    color: #f3dca6;
+  }
+  .btn:hover .lucide-arrow-right {
+    transform: translateX(3px);
+  }
+  .magazine a:hover img {
+    transform: scale(1.035);
+  }
+}
+@media (max-width: 1100px) {
+  .siteNav .panel {
+    max-height: calc(100dvh - var(--bar));
+  }
+  .siteNav .links {
+    font-size: clamp(24px, 5vw, 36px);
+    line-height: 1.25;
+    gap: 20px;
+  }
+  .siteNav .links a {
+    display: block;
+    width: 100%;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --bar: 56px;
+  }
+  body:not(.film-preview) header.siteNav {
+    height: var(--bar);
+  }
+  body:not(.film-preview) .siteNav .logo {
+    width: 104px;
+  }
+  body:not(.film-preview) .siteNav .tools .btn {
+    min-height: 36px;
+    padding: 0 12px;
+  }
+  .siteNav[data-overlay="true"] .bar {
+    transform: none;
+  }
+  body:not(.film-preview) .hero .stage {
+    height: max(770px, 100svh);
+    padding-top: clamp(80px, 11svh, 104px);
+  }
+  .hero h1 em {
+    font-size: 0.9em;
+  }
+  .hero .btn {
+    font-size: 16px;
+    gap: 6px;
+  }
+  .hero .btn svg {
+    display: none;
+  }
+  .hero .showcase {
+    height: min(36%, calc(100% - 504px));
+  }
+  .hero .message p {
+    margin-top: 20px;
+  }
+  .hero .btn.orange {
+    font-weight: 550;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .magazine a:hover img,
+  .btn:hover .lucide-arrow-right {
+    transform: none;
+  }
+}
+
+/* Site-wide glow cursor: a fixed overlay beneath the header that never takes pointer input. */
+.glow-cursor.siteCursor {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  width: 100vw;
+  height: 100dvh;
+  pointer-events: none;
+}

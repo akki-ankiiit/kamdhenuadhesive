@@ -1,0 +1,220 @@
+.rdfl {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  column-gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+.rdfl__side {
+  position: sticky;
+  top: clamp(80px, 12svh, 130px);
+  display: grid;
+  gap: 8px;
+}
+.rdfl__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.9;
+  min-height: 340px;
+  max-height: 640px;
+  touch-action: pan-y;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.rdfl__stage:focus-visible {
+  outline: 2px solid var(--bd-ink);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+.rdfl__stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.rdfl__poster {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--bd-muted);
+  font-size: 14px;
+  transition: opacity 0.6s var(--bd-ease);
+}
+.rdfl__stage[data-ready] .rdfl__poster {
+  opacity: 0;
+  pointer-events: none;
+}
+.rdfl__tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #17120f;
+  border: 0;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 14px #1c1a1822;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  transition:
+    opacity 0.35s var(--bd-ease),
+    background-color 0.2s,
+    color 0.2s;
+}
+.rdfl__stage[data-open] .rdfl__tag {
+  opacity: 1;
+  pointer-events: auto;
+}
+.rdfl__tag[data-on],
+.rdfl__tag:hover,
+.rdfl__tag:focus-visible {
+  background: var(--bd-accent);
+  color: #17120f;
+  border-color: var(--bd-accent);
+}
+.rdfl__tag span {
+  position: absolute;
+  left: 38px;
+  top: 50%;
+  translate: 0 -50%;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #fbf6ec;
+  color: #17120f;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.rdfl__tag:hover span,
+.rdfl__tag:focus-visible span {
+  opacity: 1;
+}
+.rdfl__hint {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--bd-muted);
+}
+.rdfl__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rdfl__item {
+  display: grid;
+  align-content: start;
+  min-height: clamp(180px, 30svh, 300px);
+  padding-top: 22px;
+  border-top: 1px solid #fbf6ec26;
+}
+.rdfl__head {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding: 4px 0;
+  cursor: pointer;
+}
+.rdfl__head:focus-visible {
+  outline: 2px solid var(--bd-ink);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.rdfl__num {
+  min-width: 44px;
+  font-family: var(--bd-font-display);
+  font-size: clamp(20px, 1.8vw, 26px);
+  font-style: italic;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--bd-muted);
+  transition: color 0.4s;
+}
+.rdfl__name {
+  font-family: var(--bd-font-display);
+  font-size: clamp(32px, 3.4vw, 52px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  color: var(--bd-muted);
+  transition: color 0.4s;
+}
+.rdfl__item[data-open] .rdfl__num {
+  color: var(--bd-accent);
+}
+.rdfl__item[data-open] .rdfl__name,
+.rdfl__head:hover .rdfl__name {
+  color: var(--bd-ink);
+}
+.rdfl__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.55s var(--bd-ease);
+}
+.rdfl__item[data-open] .rdfl__panel {
+  grid-template-rows: 1fr;
+}
+.rdfl__panel > div {
+  overflow: hidden;
+}
+.rdfl__panel p {
+  margin: 0;
+  padding: 12px 0 8px 62px;
+  max-width: 500px;
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.6;
+  color: var(--bd-muted);
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.45s var(--bd-ease),
+    transform 0.55s var(--bd-ease);
+}
+.rdfl__item[data-open] .rdfl__panel p {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.1s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rdfl__panel,
+  .rdfl__panel p {
+    transition: none;
+  }
+}
+@media (max-width: 900px) {
+  .rdfl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rdfl__side {
+    z-index: 2;
+    top: 56px;
+    padding-block: 6px;
+    background: var(--bd-bg);
+  }
+  .rdfl__stage {
+    aspect-ratio: auto;
+    height: 34svh;
+    min-height: 0;
+  }
+  .rdfl__hint {
+    display: none;
+  }
+  .rdfl__item {
+    min-height: 26svh;
+  }
+}
