@@ -15,12 +15,17 @@ mkdirSync(`${dir}/mobile`, { recursive: true });
 const products = readdirSync(`${dir}/web`).filter((name) =>
   name.endsWith(".glb"),
 );
-for (const name of [...products, "van.glb"]) {
+const models = [...products, "van.glb", "house.glb"];
+for (const name of models) {
+  if (process.argv[2] && process.argv[2] !== name) continue;
   const van = name === "van.glb";
-  const doc = await io.read(`${dir}/${van ? "mobile-van" : "web"}/${name}`);
+  const house = name === "house.glb";
+  const doc = await io.read(`${dir}/${van || house ? "mobile-van" : "web"}/${name}`);
   const root = doc.getRoot();
   for (const m of root.listMaterials()) {
-    m.setNormalTexture(null).setMetallicRoughnessTexture(null);
+    m.setNormalTexture(null);
+    // Materials using the map to mask metallic surfaces turn black without it.
+    if (!house || m.getMetallicFactor() === 0) m.setMetallicRoughnessTexture(null);
     for (const ext of [
       "KHR_materials_clearcoat",
       "KHR_materials_specular",
@@ -42,15 +47,15 @@ for (const name of [...products, "van.glb"]) {
     weld(),
     simplify({
       simplifier: MeshoptSimplifier,
-      ratio: van ? 0.25 : 0.045,
-      error: van ? 0.002 : 0.009,
+      ratio: house ? 0.4 : van ? 0.25 : 0.045,
+      error: house ? 0.001 : van ? 0.002 : 0.009,
     }),
     prune(),
   );
   for (const tex of root.listTextures()) {
     const image = sharp(tex.getImage());
     const alpha = (await image.metadata()).hasAlpha;
-    const size = van ? 1024 : 896;
+    const size = house ? 512 : van ? 1024 : 896;
     image.resize(size, size, { fit: "inside", withoutEnlargement: true });
     tex
       .setImage(

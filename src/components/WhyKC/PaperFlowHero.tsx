@@ -289,6 +289,7 @@ export default function PaperFlowHero({
     };
     pictures.forEach((src, i) => {
       const img = new Image();
+      img.fetchPriority = "low";
       img.crossOrigin = "anonymous";
       img.decoding = "async";
       img.onload = () => {

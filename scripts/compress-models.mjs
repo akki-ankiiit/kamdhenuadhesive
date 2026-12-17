@@ -21,7 +21,7 @@ for (const name of files) {
   const path = `public/${name}`;
   const data = readFileSync(path);
   const journey =
-    name.startsWith("models/mobile-van/") || name === "models/mobile/van.glb";
+    name.startsWith("models/mobile-van/") || /^models\/mobile\/(van|house)\.glb$/.test(name);
   const output = journey ? path.replace(/\.glb$/, ".bin") : path + ".br";
   const decode = journey ? gunzipSync : brotliDecompressSync;
   let bytes = existsSync(output) ? readFileSync(output) : null;
