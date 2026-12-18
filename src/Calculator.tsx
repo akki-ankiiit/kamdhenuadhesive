@@ -1,6 +1,8 @@
 const modes: Record<string, string> = {
+  k40: "adhesive",
   k50: "adhesive",
   k60: "adhesive",
+  k70: "adhesive",
   k80: "adhesive",
   k90: "adhesive",
   "kamdhenu-x": "adhesive",

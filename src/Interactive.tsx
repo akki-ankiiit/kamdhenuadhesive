@@ -128,8 +128,10 @@ function Rail({
   );
 }
 const bagModels: Record<string, string> = {
+  k40: "/models/web/k40.glb",
   k50: "/models/web/k50.glb",
   k60: "/models/web/k60.glb",
+  k70: "/models/web/k70.glb",
   k80: "/models/web/k80.glb",
   k90: "/models/web/k90.glb",
   "kamdhenu-x": "/models/web/kamdhenu-x.glb",

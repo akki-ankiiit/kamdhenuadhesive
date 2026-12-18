@@ -11,6 +11,15 @@ export interface Product {
 }
 export const products: Product[] = [
   {
+    slug: "k40",
+    title: "K40",
+    tagline: "Floor & Wall Tile Adhesive",
+    name: "K40",
+    category: "Tile adhesives",
+    description: "For floor and wall tiles.",
+    weight: "20 kg",
+  },
+  {
     slug: "k50",
     tds: "/models/pdf/K50_TDS.pdf",
     title: "K50",
@@ -31,6 +40,15 @@ export const products: Product[] = [
     description: "For indoor tiling and external walls.",
     weight: "20 kg",
     rate: 1.5,
+  },
+  {
+    slug: "k70",
+    title: "K70",
+    tagline: "Floor & Wall Tile Adhesive",
+    name: "K70",
+    category: "Tile adhesives",
+    description: "For floor and wall tiles.",
+    weight: "20 kg",
   },
   {
     slug: "k80",
@@ -117,21 +135,21 @@ export const slides = [
     title: "Strength beneath",
     accent: "every surface",
     photo: "villa",
-    product: products[3],
+    product: products.find((p) => p.slug === "k90")!,
     copy: "Tile adhesives, grouts and epoxy solutions for Indian homes and construction projects.",
   },
   {
     title: "Made for",
     accent: "larger spaces",
     photo: "living",
-    product: products[4],
+    product: products.find((p) => p.slug === "kamdhenu-x")!,
     copy: "Kamdhenu X is a deformable adhesive for tile and natural stone, indoors and out.",
   },
   {
     title: "Beauty in",
     accent: "every detail",
     photo: "bath",
-    product: products[6],
+    product: products.find((p) => p.slug === "infinia")!,
     copy: "Finish the joints between your tiles with Kamdhenu Infinia Epoxy Grout.",
   },
 ];
