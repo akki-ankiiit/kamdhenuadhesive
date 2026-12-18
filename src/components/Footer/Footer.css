@@ -307,12 +307,6 @@
   align-items: start;
 }
 
-.footer-galaxy {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
 .kx-footer .footer-address {
   display: grid;
   gap: 0.5rem;

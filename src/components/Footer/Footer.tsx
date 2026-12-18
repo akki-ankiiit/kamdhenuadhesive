@@ -3,10 +3,7 @@ import "./Footer.css";
 import Link from "next/link";
 import { products, resources } from "@/content";
 
-import dynamic from "next/dynamic";
 import ParticleLogo from "./ParticleLogo";
-
-const Galaxy = dynamic(() => import("@/components/ui/Galaxy"), { ssr: false });
 
 type FooterLink = { label: string; href: string; external?: boolean };
 type Column = { title: string; href?: string; links: FooterLink[] };
@@ -74,28 +71,6 @@ export default function Footer() {
 
   return (
     <footer className="kx-footer" data-bg="dark">
-      <div className="footer-galaxy" aria-hidden="true">
-        <Galaxy
-          density={1}
-          glowIntensity={0.3}
-          flareIntensity={1}
-          starSpeed={0.5}
-          mouseRepulsion
-          clickWarp
-          hueShift={140}
-          saturation={0}
-          starSize={1}
-          twinkleIntensity={0.3}
-          speed={1}
-          rotationSpeed={0.1}
-          layers={4}
-          direction="forward"
-          repulsionStrength={2}
-          mouseInteraction
-          intro
-          lightMode={false}
-        />
-      </div>
       <div className="footer-inner">
         <div className="footer-lead">
           <div className="footer-lead-copy">
