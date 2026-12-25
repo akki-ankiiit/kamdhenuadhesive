@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 export const STATS = [
   { value: 753669, suffix: "+", label: "Tests performed" },
-  { value: 916, suffix: "+", label: "Team members" },
+  { value: 1250, suffix: "+", label: "Happy customers" },
   { value: 30, suffix: "+", label: "Years of innovation" },
 ];
 
