@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 export const STATS = [
   { value: 10235, suffix: "+", label: "Tests performed" },
   { value: 1250, suffix: "+", label: "Happy customers" },
-  { value: 30, suffix: "+", label: "Years of innovation" },
+  { value: 10, suffix: "+", label: "Years of innovation" },
 ];
 
 export function CountUp({ value, suffix = "", duration = 1800 }) {
