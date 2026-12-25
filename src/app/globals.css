@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./brand.css";
 @import "./editorial.css";
 @import "./range.css";
 @theme inline {
@@ -17,7 +18,7 @@
   --serif: var(--font-serif);
   --warm: #f8f8f5;
   --stone: #efefea;
-  --rust: #d95028;
+  --rust: var(--red);
   --margin: clamp(64px, 6vw, 96px);
   --gap: clamp(120px, 9vw, 160px);
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
@@ -58,6 +59,10 @@ em {
 }
 :is(h1, h2, h3, h4) em {
   line-height: inherit;
+  color: var(--red);
+}
+.hero :is(h1, h2, h3, h4) em,
+.vx :is(h1, h2, h3, h4) em {
   color: inherit;
 }
 p {
@@ -783,6 +788,12 @@ nav svg.lucide {
 .related svg.lucide {
   width: 18px;
 }
+.related.productDocuments > :is(a, button) {
+  color: var(--red);
+}
+.related.productDocuments > :is(a, button):hover {
+  color: var(--red-dark);
+}
 .rail .controls {
   margin-top: 32px;
   justify-content: flex-end;
@@ -1159,12 +1170,13 @@ html.has-custom-cursor,
 html.has-custom-cursor * {
   cursor: none !important;
 }
-html.tds-open {
-  overflow: hidden;
-}
 .section:has(+ .faq) {
   margin-bottom: 0;
 }
 .faq.section {
   margin-top: clamp(32px, 4vw, 56px);
+}
+.science :is(h1, h2, h3, h4) em,
+.footer-statement em {
+  color: var(--logo-red);
 }

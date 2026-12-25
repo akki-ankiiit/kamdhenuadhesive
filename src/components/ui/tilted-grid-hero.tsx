@@ -227,7 +227,6 @@ export function TiltedGridHero({
   return (
     <div
       ref={ref}
-      data-preload-images={JSON.stringify(images.map(image => image.src))}
       className={cn("relative overflow-hidden", className)}
       {...props}
       style={{ containerType: "size", ...props.style }}

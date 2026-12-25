@@ -1,0 +1,281 @@
+diff --git a/src/ProductCalculator.jsx b/src/ProductCalculator.jsx
+index 8315049..e5611a7 100644
+--- a/src/ProductCalculator.jsx
++++ b/src/ProductCalculator.jsx
+@@ -3,12 +3,12 @@ import { createRoot } from "react-dom/client";
+ import "@fontsource/dm-sans/latin-400.css";
+ import "@fontsource/dm-sans/latin-500.css";
+ import "@fontsource/dm-sans/latin-600.css";
+-import { ArrowLeft, Moon, Sun, Globe } from "lucide-react";
++import { ArrowLeft, Globe } from "lucide-react";
+ import "@fontsource/noto-sans-devanagari/devanagari-400.css";
+ import "@fontsource/noto-sans-devanagari/devanagari-500.css";
+ import "@fontsource/noto-sans-devanagari/devanagari-600.css";
+ import { Button, Img } from "./components/ui.jsx";
+-import { MaterialHome, Progress } from "./screens/business/calc/Flow.jsx";
++import { Progress } from "./screens/business/calc/Flow.jsx";
+ import { PRODUCTS } from "./data/products.js";
+ import { LangContext, setLanguage, translate } from "./lib/i18n.js";
+ import CalculatorScreen from "./screens/business/CalculatorScreen.jsx";
+@@ -19,38 +19,22 @@ import "./styles/details.css";
+ 
+ const GROUPS = {
+   grout: ["grout", "infinity"],
+-  adhesive: ["k50", "k60", "k80", "k90", "kamdhenu-x"],
++  adhesive: ["k40", "k50", "k60", "k70", "k80", "k90", "kamdhenu-x"],
+   bondure: ["bondure-screed", "bondure-aac", "bondure-plaster"],
+-  cleaner: ["shinex"],
++  cleaner: ["shinex", "crystalx"],
+ };
+-const TITLES = { grout: "Grout", adhesive: "Tile adhesive", bondure: "Bondure", cleaner: "Tile cleaner" };
++const TITLES = { grout: "Grout", adhesive: "Tile adhesive", bondure: "Bondure", cleaner: "Cleaners" };
+ 
+ // Public calculator entry: use catalogue data directly, without a partner session.
+ export default function ProductCalculator({ catalogue = PRODUCTS }) {
+-  const readMode = () => (["grout", "adhesive", "bondure", "cleaner"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "");
+-  const [mode, setMode] = useState(readMode);
+-  const [step, setStep] = useState(0);
++  const requested = new URLSearchParams(location.search).get("product");
++  const mode = Object.keys(GROUPS).find((key) => GROUPS[key].includes(requested));
++  const [step, setStep] = useState(1);
+   const title = useRef(null);
+   const [message, setMessage] = useState(null);
+   const [product, setProduct] = useState(null);
+   const dialog = useRef(null);
+   const [lang, setLang] = useState(new URLSearchParams(location.search).get("lang") === "hi" ? "hi" : "en");
+-  const [dark, setDark] = useState(() => {
+-    try {
+-      return localStorage.getItem("adhikar.theme") === "dark";
+-    } catch {
+-      return false;
+-    }
+-  });
+-  React.useLayoutEffect(() => {
+-    const theme = dark ? "dark" : "light";
+-    document.documentElement.dataset.theme = theme;
+-    try {
+-      localStorage.setItem("adhikar.theme", theme);
+-    } catch {
+-      /* session only */
+-    }
+-  }, [dark]);
+   const t = (key) => translate(lang, key);
+ 
+   useEffect(() => {
+@@ -65,21 +49,25 @@ export default function ProductCalculator({ catalogue = PRODUCTS }) {
+   }, [message]);
+ 
++  // Keep the site footer after the entire form, including expanded fields and results.
++  React.useLayoutEffect(() => {
++    const frame = window.frameElement;
++    if (!frame) return;
++    const observer = new ResizeObserver(([entry]) => {
++      frame.style.height = `${Math.ceil(entry.contentRect.height)}px`;
++    });
++    observer.observe(document.getElementById("calculator-root"));
++    return () => observer.disconnect();
++  }, []);
+   useEffect(() => {
+-    const sync = () => {
+-      setMode(readMode());
+-      setStep(0);
+-      setMessage(null);
+-    };
+-    window.addEventListener("hashchange", sync);
+-    return () => window.removeEventListener("hashchange", sync);
+-  }, []);
+-  useEffect(() => {
++    if (!mode) {
++      window.parent.location.replace("/#products");
++      return;
++    }
+-    window.scrollTo(0, 0);
++    window.parent.scrollTo({ top: 0, behavior: "instant" });
+     title.current.focus({ preventScroll: true });
+   }, [mode, step]);
+-  const select = (value) => {
+-    location.hash = value;
+-  };
++  if (!mode) return null;
++  const home = () => window.parent.location.replace("/");
+   const showProduct = (id) => {
+     const item = catalogue.find((p) => p.id === id);
+     if (item) {
+@@ -90,10 +68,11 @@ export default function ProductCalculator({ catalogue = PRODUCTS }) {
+ 
+   const props = {
+     catalogue,
++    requested,
+     showProduct,
+     step,
+     setStep,
+-    home: () => select(""),
++    home,
+     toast: (text) => setMessage({ text }),
+   };
+   return (
+@@ -101,13 +80,11 @@ export default function ProductCalculator({ catalogue = PRODUCTS }) {
+       <div className="app-stage">
+         <header className="mast">
+           <div className="wrap">
+-            {mode && (
+-              <button className="icon-btn" title={t("Back")} onClick={() => (step ? setStep(step - 1) : select(""))}>
+-                <ArrowLeft size={20} />
+-              </button>
+-            )}
+-            <h1 ref={title} tabIndex={-1} className={mode ? undefined : "mast-title"}>
+-              {t(TITLES[mode] || "Material calculator")}
++            <button className="icon-btn" title={t("Back")} onClick={home}>
++              <ArrowLeft size={20} />
++            </button>
++            <h1 ref={title} tabIndex={-1}>
++              {t(TITLES[mode])}
+             </h1>
+             <label className="language icon-btn" title={t("Language")}>
+               <Globe size={20} />
+@@ -125,20 +102,11 @@ export default function ProductCalculator({ catalogue = PRODUCTS }) {
+                 <option value="hi">हिन्दी</option>
+               </select>
+             </label>
+-            <button className="icon-btn" title={t(dark ? "Light mode" : "Dark mode")} onClick={() => setDark(!dark)}>
+-              {dark ? <Sun size={20} /> : <Moon size={20} />}
+-            </button>
+           </div>
+         </header>
+         <main className="wrap">
+-          {!mode ? (
+-            <MaterialHome select={select} />
+-          ) : (
+-            <>
+-              <Progress step={step} onBack={setStep} />
+-              <CalculatorScreen key={mode} {...props} ids={GROUPS[mode]} />
+-            </>
+-          )}
++          <Progress step={step} onBack={setStep} />
++          <CalculatorScreen {...props} ids={GROUPS[mode]} />
+           <div className="toasts" role="status">
+             {message && <div className="toast">{message.text}</div>}
+           </div>
+diff --git a/src/data/adhesiveProducts.ts b/src/data/adhesiveProducts.ts
+index d0cf0d1..4206cc7 100644
+--- a/src/data/adhesiveProducts.ts
++++ b/src/data/adhesiveProducts.ts
+@@ -17,6 +17,13 @@ const base = {
+  * Supported applications follow each pack's own listed uses.
+  */
+ export const ADHESIVES: ProductConfig[] = [
++  ...["k40", "k70"].map((id): ProductConfig => ({
++    ...base,
++    id,
++    name: id.toUpperCase(),
++    supportedApplications: ["Floor", "Wall"],
++    dataStatus: { packaging: "existing", consumption: "missing", applications: "existing" },
++  })),
+   {
+     ...base,
+     id: "k50",
+diff --git a/src/data/cleanerProducts.ts b/src/data/cleanerProducts.ts
+index c3b52a4..4fa6ef6 100644
+--- a/src/data/cleanerProducts.ts
++++ b/src/data/cleanerProducts.ts
+@@ -2,6 +2,19 @@ import type { ProductConfig } from "./productRegistry.ts";
+ 
+ /** Bottle size is the 1 L net quantity printed on the ShineX label. Coverage and dilution are entered by the customer. */
+ export const CLEANERS: ProductConfig[] = [
++  {
++    id: "crystalx",
++    name: "CrystalX",
++    brand: "Kamdhenu",
++    category: "Marble & Stone Cleaner",
++    packageType: "Bottle",
++    packageVolumeL: 1,
++    availablePackSizes: [1],
++    calculationMethod: "cleaner",
++    kind: "cleaner",
++    formulaVersion: "cleaner-v2",
++    dataStatus: { packaging: "existing", coverage: "missing", dilution: "missing", surfaces: "existing" },
++  },
+   {
+     id: "shinex",
+     name: "ShineX Tile Cleaner",
+diff --git a/src/data/media.js b/src/data/media.js
+index aafeafe..085adec 100644
+--- a/src/data/media.js
++++ b/src/data/media.js
+@@ -1,4 +1,5 @@
+ export function img(key) {
++  if (['k40', 'k70', 'crystalx'].includes(key)) return `/images/products/${key}.webp`;
+   return key ? `${import.meta.env.BASE_URL}assets/products/${key}.webp` : '';
+ }
+ 
+diff --git a/src/data/products.js b/src/data/products.js
+index 83c2dc1..c55f726 100644
+--- a/src/data/products.js
++++ b/src/data/products.js
+@@ -1,4 +1,12 @@
+ export const PRODUCTS = [
++  ...["k40", "k70"].map((id) => ({
++    id, calc: "adhesive", name: id.toUpperCase(), image: id,
++    description: "For floor and wall tiles.", packSizes: ["20 kg"],
++  })),
++  {
++    id: "crystalx", calc: "cleaner", name: "CrystalX", image: "crystalx",
++    description: "Marble and stone cleaner.", packSizes: ["1 L"],
++  },
+   {
+     id: "k50", calc: "adhesive", name: "K50", fullName: "K50 Floor and Wall Tile Adhesive", category: "Tile adhesives", image: "k50",
+     short: "Ceramic tiles on floors and internal walls", standard: "Type 1, IS 15477:2019",
+diff --git a/src/lib/locales/hi/products.js b/src/lib/locales/hi/products.js
+index 1cf83c3..9067052 100644
+--- a/src/lib/locales/hi/products.js
++++ b/src/lib/locales/hi/products.js
+@@ -1,4 +1,11 @@
+ export default {
++  "Cleaners": "क्लीनर",
++  "Clean tiles, marble and stone": "टाइलें, संगमरमर और पत्थर साफ़ करें",
++  "Kamdhenu K40": "कामधेनु K40",
++  "Kamdhenu K70": "कामधेनु K70",
++  "Kamdhenu CrystalX": "कामधेनु क्रिस्टलएक्स",
++  "For floor and wall tiles.": "फ़र्श और दीवार की टाइलों के लिए।",
++  "Marble and stone cleaner.": "संगमरमर और पत्थर का क्लीनर।",
+   // Categories
+   "Tile adhesives": "टाइल एडहेसिव",
+   "Epoxy products": "एपॉक्सी उत्पाद",
+diff --git a/src/screens/business/CalculatorScreen.jsx b/src/screens/business/CalculatorScreen.jsx
+index 16f739d..027a7a7 100644
+--- a/src/screens/business/CalculatorScreen.jsx
++++ b/src/screens/business/CalculatorScreen.jsx
+@@ -25,7 +25,7 @@ function packLabel(config, t) {
+   return `${sizes.map((n) => `${n} ${unitOf(config)}`).join(" · ")} ${noun}`;
+ }
+ 
+-export default function CalculatorScreen({ catalogue, ids, toast, showProduct, step, setStep, home }) {
++export default function CalculatorScreen({ catalogue, ids, requested, toast, showProduct, step, setStep, home }) {
+   const t = useT();
+   const items = ids
+     .map((id) => {
+@@ -34,7 +34,10 @@ export default function CalculatorScreen({ catalogue, ids, toast, showProduct, s
+       return display && config ? { ...display, name: displayName(display), packLabel: packLabel(config, t), config } : null;
+     })
+     .filter(Boolean);
+-  const [state, setState] = useState(() => initialState(items[0]?.id));
++  const [state, setState] = useState(() => {
++    const selected = items.find((item) => item.id === requested) ?? items[0];
++    return initialState(selected?.id);
++  });
+   const [touched, setTouched] = useState(false);
+   const [savedId, setSavedId] = useState(null);
+   const [saved, setSaved] = useState(loadEstimates);
+diff --git a/src/screens/business/calc/Flow.jsx b/src/screens/business/calc/Flow.jsx
+index 363b1cf..5e73c12 100644
+--- a/src/screens/business/calc/Flow.jsx
++++ b/src/screens/business/calc/Flow.jsx
+@@ -16,7 +16,7 @@ const MATERIALS = {
+     title: "Bondure",
+     sub: "AAC mortar, plaster and screed",
+   },
+-  cleaner: { icon: SprayCan, packs: ["shinex"], title: "Tile cleaner", sub: "Clean tiles after fixing and grouting" },
++  cleaner: { icon: SprayCan, packs: ["shinex"], title: "Cleaners", sub: "Clean tiles, marble and stone" },
+ };
+ 
+ export function MaterialHome({ select }) {

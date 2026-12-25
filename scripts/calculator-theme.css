@@ -1,0 +1,8 @@
+:root {
+  --brand: var(--logo-red);
+  --action: var(--red);
+  --action-pressed: var(--red-dark);
+  --selected: #fff0f1;
+  --calculator-tint: var(--selected);
+  --selected-text: var(--red-dark);
+}

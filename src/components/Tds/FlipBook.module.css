@@ -1,0 +1,205 @@
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stage:active {
+  cursor: grabbing;
+}
+.stage[data-zoomed] {
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: auto;
+}
+.canvas {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 100%;
+  min-height: 100%;
+}
+.stage[data-zoomed] .canvas {
+  height: max-content;
+  padding: 24px;
+  overflow: clip;
+}
+.book {
+  position: relative;
+  flex: none;
+}
+.slot {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+.page {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  background: #fff;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.28);
+}
+.page img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.page i,
+.face i,
+.cast {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cast {
+  opacity: 0;
+}
+.castLeft {
+  background: linear-gradient(270deg, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.08));
+}
+.castRight {
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.08));
+}
+.sheet {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 0;
+  visibility: hidden;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+}
+.face {
+  position: absolute;
+  inset: 0 -0.5px;
+  background-color: #fff;
+  background-repeat: no-repeat;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.back {
+  transform: rotateY(180deg);
+}
+.face i {
+  background: #000;
+  opacity: 0;
+}
+.controls {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-top: 1px solid #1a1a1914;
+  background: #fff;
+}
+.count {
+  margin: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.thumbs {
+  display: flex;
+  gap: 10px;
+}
+.thumb {
+  display: flex;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: #fff;
+  opacity: 0.55;
+  box-shadow: 0 0 0 1px #1a1a1933;
+  transition: opacity 0.15s, box-shadow 0.15s;
+}
+.thumb img {
+  display: block;
+  width: 32px;
+  height: 45px;
+  max-width: none;
+}
+.thumb img + img {
+  border-left: 1px solid #1a1a1926;
+}
+.thumb[aria-current] {
+  opacity: 1;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--carbon);
+}
+.button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--carbon);
+  transition: background-color 0.15s, opacity 0.15s, transform 0.15s;
+}
+.button:active {
+  transform: scale(0.96);
+}
+.button:disabled {
+  opacity: 0.3;
+}
+.button svg {
+  width: 20px;
+  height: 20px;
+}
+.zoom {
+  display: flex;
+  grid-column: -2 / -1;
+  justify-self: end;
+}
+@media (hover: hover) and (pointer: fine) {
+  .button:not(:disabled):hover {
+    background: #f1f1ee;
+  }
+  .thumb:hover {
+    opacity: 1;
+  }
+}
+/* Swiping and the thumbnails replace the arrows on phones. */
+@media (max-width: 600px) {
+  .controls {
+    grid-template-columns: 1fr auto;
+    padding: 8px 4px 8px 16px;
+  }
+  .count {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .nav > .button {
+    display: none;
+  }
+  .thumbs {
+    gap: 6px;
+  }
+  .thumb img {
+    width: 24px;
+    height: 34px;
+  }
+}

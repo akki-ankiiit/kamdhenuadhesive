@@ -15,7 +15,7 @@ const cards: WarpCard[] = [
 export default function NumbersCarousel() {
   return (
     <section data-bg="light" className="wrap section" aria-labelledby="numbers-heading">
-      <h2 id="numbers-heading">Kamdhenu in numbers</h2>
+      <h2 id="numbers-heading">Kamdhenu <em>in numbers</em></h2>
       <p>Decades of site experience behind every bag.</p>
       <div className="mt-10 h-[560px] overflow-hidden rounded-2xl">
         <WarpCarousel cards={cards} background="#f8f8f5" ariaLabel="Kamdhenu in numbers" style={{ height: "100%" }} />

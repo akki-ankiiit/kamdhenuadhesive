@@ -5,20 +5,20 @@
 }
 .vx .logo_lenval,
 .vx .logo_lenval.text-dark {
-  aspect-ratio: 1519 / 397;
+  aspect-ratio: 1519 / 363;
   height: clamp(28px, 2.78vw, 40px);
 }
-.vx .new-preloader_logo_c,
-.vx .new-preloader_logo_c.text-dark {
-  aspect-ratio: 1519 / 397;
+.vx .logo_lenval .logo {
+  width: 100%;
+  height: 100%;
 }
 .vx .kx-logo {
   display: block;
   width: 100%;
   height: 100%;
-  background-color: var(--_colors---base-1000--primary);
-  -webkit-mask: url("/images/logo.svg") center / contain no-repeat;
-  mask: url("/images/logo.svg") center / contain no-repeat;
+  background-color: #d71920;
+  -webkit-mask: url("/images/logo-tight.svg") center / contain no-repeat;
+  mask: url("/images/logo-tight.svg") center / contain no-repeat;
 }
 .vx .hero-s {
   height: 100dvh;
@@ -208,52 +208,11 @@ body .vx header.header {
   height: clamp(8px, 0.6vw, 10px);
 }
 
-/* Loading screen: Crimson Pro throughout. The headline is a little smaller so the longer line fits its columns. */
-.vx .new-preloader,
-.vx .new-preloader .h1,
-.vx .new-preloader .h3,
-.vx .new-preloader .l1 {
-  font-family: var(--crimson), Georgia, "Times New Roman", serif;
-  font-feature-settings: normal;
-}
-.vx .new-preloader .l1 {
-  font-weight: 600;
-}
-.vx .new-preloader_loader .h3 {
-  font-size: clamp(22px, 2vw, 34px);
-  font-weight: 500;
-  line-height: 1.2;
-}
-.vx .new-preloader_loader .grid {
-  grid-template-columns: minmax(max-content, 1fr) 11fr;
-  column-gap: 16px;
-}
-.vx .new-preloader_loader_percent {
-  grid-column: 2;
-  font-variant-numeric: tabular-nums;
-}
-.vx .new-preloader_c_c.h1 {
-  font-size: calc(var(--_fonts---h1--size) * 0.74);
-  font-weight: 500;
-  line-height: 90%;
-}
-@media (max-width: 991px) {
-  /* The whole line starts on one row, so it has to fit the viewport width. */
-  .vx .new-preloader_c_c.h1 {
-    font-size: calc(var(--_fonts---h1--size) * 0.58);
-  }
-}
-
 /* Typography for the whole site: DM Sans for text, Crimson Pro for display. */
 body .vx {
   --_fonts---font-body: var(--font-sans);
   --_fonts---font-display: var(--font-serif);
 }
-/* Off-white loading screen. */
-.vx .preloader_bg {
-  background-color: var(--_global-colors---base-0--100);
-}
-
 /* Mobile hero: bigger type, copy anchored low in the frame, full-width stacked buttons within thumb reach. */
 @media (max-width: 767px) {
   .vx .hero-s {
@@ -290,66 +249,5 @@ body .vx {
     padding: 0 16px;
     font-size: 14px;
     font-weight: 500;
-  }
-}
-
-.vx .new-preloader_m {
-  display: none;
-}
-/* Mobile loading screen: the title settles as two readable lines, then opens into two lines above the video and two below it. */
-@media (max-width: 991px) {
-  .vx .new-preloader_c_c.h1 {
-    font-size: clamp(32px, 9.6vw, 52px);
-    line-height: 1.05;
-  }
-  .vx .new-preloader_c_c_cell:has(.new-preloader_title-p1) > .grid {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 0.3em;
-  }
-  .vx .new-preloader_logo_p1 {
-    order: -1;
-    flex: 0 0 100%;
-  }
-  .vx .new-preloader_title-p1,
-  .vx .new-preloader_title-p3_c1,
-  .vx .new-preloader_title-p3_c2,
-  .vx .new-preloader_title-p3_c3,
-  .vx .new-preloader_title-p3_c4 {
-    display: none;
-  }
-  .vx .new-preloader_title-p2_c1,
-  .vx .new-preloader_title-p2_c2,
-  .vx .new-preloader_title-p2_c3,
-  .vx .new-preloader_title-p2_c4 {
-    display: block;
-    flex: none;
-    grid-area: auto;
-  }
-  .vx .new-preloader_title_w1,
-  .vx .new-preloader_title_w2,
-  .vx .new-preloader_title_w3 {
-    padding-right: 0;
-  }
-  .vx .new-preloader_img-w {
-    position: absolute;
-    left: 25%;
-    top: 50%;
-    width: 50%;
-    grid-area: auto;
-  }
-  .vx .new-preloader_m {
-    display: block;
-    grid-column: 1 / -1;
-    height: 1.05em;
-  }
-}
-@media (max-width: 991px) {
-  .vx .new-preloader_c_c_cell.is-top > .grid {
-    padding-top: 14px;
-  }
-  .vx .new-preloader_c_c_cell.is-bot > .grid {
-    padding-bottom: 20px;
   }
 }

@@ -29,7 +29,7 @@ export default function HeroSection() {
                       <Link href="#products" className="btn orange">
                         <span>Explore products</span>
                       </Link>
-                      <Link href="/calculator" className="btn outline">
+                      <Link href="#products" className="btn outline">
                         <span>Calculate coverage</span>
                       </Link>
                     </div>

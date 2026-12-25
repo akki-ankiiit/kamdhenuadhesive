@@ -44,7 +44,7 @@ export default async function Page({ params }: Props) {
       </div>
       <div className="cs-body">
         <aside className="cs-snap">
-          <h2>Project snapshot</h2>
+          <h2>Project <em>snapshot</em></h2>
           <dl>
             {s.snapshot.map((l) => {
               const [k, v] = fact(l);
@@ -80,7 +80,7 @@ export default async function Page({ params }: Props) {
         </div>
       </div>
       <section className="cs-related">
-        <h2>More case studies</h2>
+        <h2>More <em>case studies</em></h2>
         <div className="cs-grid">
           {more.map((c) => (
             <CaseCard key={c.slug} s={c} />

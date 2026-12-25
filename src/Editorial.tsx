@@ -8,7 +8,7 @@ import Figures from "./Figures";
 export function Articles() {
   return (
     <section data-bg="light" className="wrap section">
-      <h2>Ideas and insights</h2>
+      <h2>Ideas and <em>insights</em></h2>
       <div className="magazine">
         {articles.map((a) => (
           <Link key={a.slug} href={"/articles/" + a.slug}>
@@ -31,7 +31,7 @@ export function Articles() {
 export function Research() {
   return (
     <section data-bg="light" className="wrap section">
-      <h2>Research behind every formulation</h2>
+      <h2>Research behind <em>every formulation</em></h2>
       <p>Explore the test methods used to evaluate adhesives and grouts.</p>
       <div className="studies">
         {studies.map((s, i) => (
@@ -52,7 +52,7 @@ export function Footer() {
     <footer data-bg="dark" data-cursor="dark">
       <div className="wrap">
         <div className="footTop">
-          <h2>Let’s build better together</h2>
+          <h2>Let’s build <em>better together</em></h2>
           <Link href="/contact" className="btn orange">
             Contact us
           </Link>
@@ -77,7 +77,7 @@ export function Footer() {
             <a href="https://www.kamdhenulimited.com/">Kamdhenu Group</a>
           </div>
           <div>
-            <Link href="/calculator">Coverage calculator</Link>
+            <Link href="/#products">Coverage calculator</Link>
             {resources.map(([name, url]) => (
               <Link href={url} key={url}>
                 {name}

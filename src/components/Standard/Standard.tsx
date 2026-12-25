@@ -1,68 +1,73 @@
 "use client";
-import { motion, useReducedMotion } from "motion/react";
-import type { ReactNode } from "react";
-import { applications } from "@/content";
-import HoverRevealList, { type HoverRevealItem } from "./HoverRevealList";
 
-const items: HoverRevealItem[] = applications.map(({ name, slug, alt, text }) => ({
-  name,
-  image: `/images/home/applications/${slug}.webp`,
-  alt,
-  desc: text,
-  href: "/calculator",
-}));
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import { applications, products } from "@/content";
+import styles from "./Standard.module.css";
 
-function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.div
-      initial={reduce ? false : { opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-8%" }}
-      transition={{ duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
+const photos: Record<string, [string, string]> = {
+  flooring: ["kamdhenu/58", "Daylight reflected in a polished living room floor"],
+  walls: ["kamdhenu/56", "Blue bathroom wall tiles beside a stone shower"],
+  facades: ["cladding", "Pale stone cladding on a contemporary house"],
+  stone: ["kamdhenu/48", "Stone staircase with contrasting dark treads"],
+  slabs: ["kamdhenu/26", "Large veined slabs behind a reception desk"],
+  joints: ["kc/tile-spacers", "A gloved hand adjusting spacers between floor tiles"],
+};
 
 export default function Standard() {
+  const [selection, select] = useState({ slug: applications[0].slug, expanded: true, animate: false });
+
   return (
-    <section id="applications" data-bg="light" className="bg-[var(--warm)] pt-12 pb-0 text-[var(--carbon)] md:pt-16 md:pb-0">
-      <div className="mx-auto w-full max-w-[1440px] px-5 md:px-8 xl:px-[72px]">
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-end lg:gap-8">
-          <div className="lg:col-span-7">
-            <Reveal delay={0.06}>
-              <h2
-                className="text-balance text-[38px] leading-[1.08] tracking-[-0.02em] md:text-[length:clamp(28px,3.3vw,46px)]"
-              >
-                The right bond for
-                <br />
-                <em className="text-[var(--rust)]">every surface.</em>
-              </h2>
-            </Reveal>
-          </div>
-          <div className="lg:col-span-4 lg:col-start-9">
-            <Reveal delay={0.12}>
-              <p className="text-sm leading-relaxed text-[var(--grey)] lg:pb-0.5">
-                A bathroom wall and an outdoor facade call for different adhesives. Choose an application to see what
-                to check on site and which Kamdhenu adhesives or grouts to consider.
-              </p>
-            </Reveal>
+    <section id="applications" data-bg="light" aria-labelledby="surface-title"
+      className={styles.guide} data-animate={selection.animate}>
+      <div className="wrap">
+        <div className={styles.masthead}>
+          <h2 className={styles.heading} id="surface-title">
+            The right bond<br />for <em>every surface.</em>
+          </h2>
+        </div>
+        <div className={styles.layout}>
+          <figure className={styles.gallery}>
+            {applications.map(({ slug }) => {
+              const [src, alt] = photos[slug];
+              return (
+                <Image key={slug} src={`/images/${src}.webp`} alt={alt} fill
+                  aria-hidden={selection.slug !== slug}
+                  sizes="(max-width: 800px) 94vw, (max-width: 1600px) 46vw, 740px" />
+              );
+            })}
+          </figure>
+          <div className={styles.list}>
+            {applications.map(({ slug, name, text, ids }) => {
+              const open = selection.slug === slug && selection.expanded;
+              return (
+                <div key={slug} className={styles.row}>
+                  <h3>
+                    <button type="button" aria-controls={`guide-${slug}`} aria-expanded={open}
+                      onClick={(event) => select({ slug, expanded: !open, animate: event.detail !== 0 })}>
+                      {name}
+                      <span className={styles.toggle} aria-hidden="true" />
+                    </button>
+                  </h3>
+                  <div className={styles.panel} id={`guide-${slug}`} aria-hidden={!open} inert={!open}>
+                    <div>
+                      <p className={styles.tip}>{text}</p>
+                      <div className={styles.links}>
+                        {products.filter((product) => ids.includes(product.slug)).map((product) => (
+                          <Link key={product.slug} href={`/calculator?product=${product.slug}`}
+                            aria-label={`${product.title} coverage calculator`}>
+                            {product.title}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
-        <Reveal delay={0.1}>
-          <div className="mt-8 h-[780px] md:mt-10 md:h-[620px]">
-            <HoverRevealList
-              eyebrow=""
-              items={items}
-              background="#f8f8f5"
-              foreground="#17191d"
-              accent="#c9431d"
-            />
-          </div>
-        </Reveal>
       </div>
     </section>
   );

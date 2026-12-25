@@ -15,13 +15,18 @@ const MODEL_URL = "/rd/tiled-floor.glb";
 const LAYER_Y = {
   substrate: [0, 0],
   screed: [0.22, 0.58],
-  adhesive: [0.28, 1.0],
+  adhesive: [0.268, 1.0],
   tile: [0.292, 1.4],
   grout: [0.292, 1.78],
 };
 
 // Layer thickness in model units, used to pin each number to the middle of its layer.
 const LAYER_THICKNESS = { substrate: 0.22, screed: 0.06, adhesive: 0.011, tile: 0.012, grout: 0.012 };
+// Width kept clear for the layer names.
+const LABEL_COLUMN = 210;
+const LABEL_SPACING = 54;
+// The dark materials are lifted so they read against the navy section.
+const BRIGHTEN = { substrate: 2.2, grout: 5 };
 const CORNERS = [
   [1.2, 1.2],
   [1.2, -1.2],
@@ -41,12 +46,11 @@ const loadThree = () =>
     import("three/examples/jsm/libs/meshopt_decoder.module.js"),
   ]);
 
-export default function RDFloorLayers({ copy }) {
+export default function RDFloorLayers({ copy, children }) {
   const hostRef = useRef(null);
   const sceneApi = useRef(null);
-  const [active, setActive] = useState(null);
+  const [active, setActive] = useState("adhesive");
   const [hovered, setHovered] = useState(null);
-  const [stageHover, setStageHover] = useState(false);
   const [exploded, setExploded] = useState(false);
   const [status, setStatus] = useState("idle");
 
@@ -104,7 +108,7 @@ export default function RDFloorLayers({ copy }) {
           ground.receiveShadow = true;
           scene.add(ground);
 
-          const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 60);
+          const camera = new THREE.PerspectiveCamera(26, 1, 1, 60);
           const controls = new OrbitControls(camera, renderer.domElement);
           controls.enableDamping = true;
           controls.dampingFactor = 0.07;
@@ -113,8 +117,6 @@ export default function RDFloorLayers({ copy }) {
           controls.rotateSpeed = 0.6;
           controls.minPolarAngle = 0.55;
           controls.maxPolarAngle = 1.35;
-          controls.autoRotate = !reducedMotion;
-          controls.autoRotateSpeed = 0.45;
           if (window.matchMedia("(pointer: coarse)").matches) {
             renderer.domElement.style.touchAction = "pan-y";
           }
@@ -123,14 +125,18 @@ export default function RDFloorLayers({ copy }) {
           camera.position.set(5, 4.1, 5.5);
           controls.target.copy(target);
 
+          const wide = window.matchMedia("(min-width: 1100px)");
           const resize = () => {
             const { clientWidth: w, clientHeight: h } = host;
             if (!w || !h) return;
             renderer.setSize(w, h, false);
             camera.aspect = w / h;
             // Keep the whole stack in frame on narrow screens.
-            camera.zoom = w < 600 ? 0.8 : 1;
+            camera.zoom = wide.matches ? Math.min(1, (w - LABEL_COLUMN) / (h * 1.02)) : 0.98;
             controls.target.y = w < 600 ? 0.7 : 0.8;
+            // Centre the model over its button, leaving room for the layer names on desktop.
+            const shift = 0.095 * h * camera.zoom + (wide.matches ? LABEL_COLUMN / 2 : 0);
+            camera.setViewOffset(w, h, shift, 0, w, h);
             camera.updateProjectionMatrix();
           };
           resize();
@@ -160,13 +166,14 @@ export default function RDFloorLayers({ copy }) {
                   const list = Array.isArray(obj.material) ? obj.material : [obj.material];
                   const cloned = list.map((m) => {
                     const c = m.clone();
+                    c.color?.multiplyScalar(BRIGHTEN[id] ?? 1);
                     materials.push(c);
                     return c;
                   });
                   obj.material = Array.isArray(obj.material) ? cloned : cloned[0];
                   obj.userData.layer = id;
                 });
-                layers[id] = { node, materials, fade: { value: 1 } };
+                layers[id] = { node, materials, colors: materials.map((m) => m.color?.clone()), tint: { value: 1 } };
               });
               scene.add(root);
               applyExplode();
@@ -209,13 +216,12 @@ export default function RDFloorLayers({ copy }) {
           };
           const onDown = (event) => {
             downAt = { x: event.clientX, y: event.clientY };
-            controls.autoRotate = false;
           };
           const onUp = (event) => {
             // A click, not a drag, selects a layer.
             if (downAt && Math.hypot(event.clientX - downAt.x, event.clientY - downAt.y) < 5) {
               const id = pick(event);
-              setActive((current) => (id && id !== current ? id : null));
+              if (id) setActive(id);
             }
             downAt = null;
           };
@@ -232,9 +238,11 @@ export default function RDFloorLayers({ copy }) {
           const point = new THREE.Vector3();
           const placeLabels = () => {
             const { clientWidth: w, clientHeight: h } = host;
-            Object.entries(layers).forEach(([id, { node }]) => {
+            let previousY = -Infinity;
+            FLOOR_LAYER_IDS.forEach((id) => {
               const el = labelEls[id];
-              if (!el) return;
+              const node = layers[id]?.node;
+              if (!el || !node) return;
               const y = node.position.y + LAYER_THICKNESS[id] / 2;
               let best = null;
               CORNERS.forEach(([x, z]) => {
@@ -243,9 +251,14 @@ export default function RDFloorLayers({ copy }) {
               });
               const sx = (best.x * 0.5 + 0.5) * w;
               const sy = (-best.y * 0.5 + 0.5) * h;
-              el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
-              el.style.opacity = String(Math.max(0, (state.explode - 0.55) / 0.45));
-              el.style.pointerEvents = state.explode > 0.8 ? "auto" : "none";
+              // Names keep a minimum distance; the leader tilts to reach its layer.
+              const ly = Math.max(sy, previousY + LABEL_SPACING);
+              previousY = ly;
+              const dx = Math.max(12, w - LABEL_COLUMN - sx - 6);
+              el.style.setProperty("--y", `${ly.toFixed(1)}px`);
+              el.style.setProperty("--leader", `${Math.hypot(dx, ly - sy).toFixed(1)}px`);
+              el.style.setProperty("--tilt", `${Math.atan2(ly - sy, dx).toFixed(4)}rad`);
+              el.style.setProperty("--reveal", Math.max(0, (state.explode - 0.55) / 0.45).toFixed(3));
             });
           };
 
@@ -269,6 +282,17 @@ export default function RDFloorLayers({ copy }) {
           const dur = (s) => (reducedMotion ? 0 : s);
 
           sceneApi.current = {
+            setFocus(id) {
+              Object.entries(layers).forEach(([layerId, layer]) => {
+                gsap.to(layer.tint, {
+                  value: !id || id === layerId ? 1 : 0.62,
+                  duration: dur(0.35),
+                  ease: "power2.out",
+                  overwrite: true,
+                  onUpdate: () => layer.materials.forEach((m, n) => m.color?.copy(layer.colors[n]).multiplyScalar(layer.tint.value)),
+                });
+              });
+            },
             setExploded(value) {
               gsap.to(state, {
                 explode: value ? 1 : 0,
@@ -289,6 +313,7 @@ export default function RDFloorLayers({ copy }) {
             renderer.domElement.removeEventListener("pointerup", onUp);
             renderer.domElement.removeEventListener("pointerleave", onLeave);
             gsap.killTweensOf(state);
+            Object.values(layers).forEach(({ tint }) => gsap.killTweensOf(tint));
             controls.dispose();
             scene.traverse((obj) => {
               if (obj.geometry) obj.geometry.dispose();
@@ -336,84 +361,73 @@ export default function RDFloorLayers({ copy }) {
     sceneApi.current?.setExploded(exploded);
   }, [exploded, status]);
 
+  const focus = hovered ?? active;
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (active && !exploded) setExploded(true);
-  }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
+    sceneApi.current?.setFocus(focus);
+  }, [focus, status]);
+
+
+  const select = (id) => {
+    setActive(id);
+    setExploded(true);
+  };
 
   const layerList = FLOOR_LAYER_IDS.map((id) => ({ id, ...copy.layers[id] }));
 
   return (
     <div className="rd-floor">
-      <div
-        className={`rd-floor__stage${stageHover ? " is-hover" : ""}`}
-        onPointerEnter={(e) => e.pointerType === "mouse" && setStageHover(true)}
-        onPointerLeave={() => setStageHover(false)}
-      >
-        <div ref={hostRef} data-asset-pending={status === 'idle' || status === 'loading' ? 'floor' : undefined} className={`rd-floor__canvas-host is-${status}`} role="img" aria-label={copy.stageLabel} />
-        <div className="rd-floor__labels">
-          {layerList.map((layer, i) => (
+      <div className="rd-floor__intro">
+        {children}
+        <div className="rd-floor__details" aria-live="polite">
+          {layerList.map((layer) => (
+            <div key={layer.id} className={`rd-floor__detail${active === layer.id ? " is-active" : ""}`}>
+              <h3 className="rd-floor__detail-name">{layer.name}</h3>
+              <p>{layer.text}</p>
+              {layer.product ? (
+                <a className="rd-floor__product" href={layer.product.href}>
+                  {layer.product.label}
+                </a>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className={`rd-floor__stage is-${status}${exploded ? " is-open" : ""}`}>
+        <div
+          ref={hostRef}
+          data-asset-pending={status === "idle" || status === "loading" ? "floor" : undefined}
+          className={`rd-floor__canvas-host is-${status}`}
+          role="img"
+          aria-label={copy.stageLabel}
+        />
+        {status !== "ready" ? (
+          <p className="rd-floor__status">{status === "error" ? copy.error : copy.loading}</p>
+        ) : (
+          <div className="rd-floor__controls">
+            <button type="button" className="rd-floor__toggle" onClick={() => setExploded((v) => !v)}>
+              {exploded ? copy.assemble : copy.explode}
+            </button>
+            <span className="rd-floor__hint">{copy.hint}</span>
+          </div>
+        )}
+        <div className="rd-floor__labels" role="group" aria-label={copy.listLabel}>
+          {layerList.map((layer) => (
             <button
               key={layer.id}
               type="button"
               data-floor-label={layer.id}
               className={`rd-floor__label${active === layer.id ? " is-active" : ""}${hovered === layer.id ? " is-hover" : ""}`}
-              aria-label={layer.name}
               aria-pressed={active === layer.id}
               onMouseEnter={() => setHovered(layer.id)}
               onMouseLeave={() => setHovered(null)}
-              onClick={() => setActive(active === layer.id ? null : layer.id)}
+              onClick={() => select(layer.id)}
             >
-              {i + 1}
+              <span className="rd-floor__label-name">{layer.name}</span>
+              <span className="rd-floor__label-size">{layer.size}</span>
             </button>
           ))}
         </div>
-        {status !== "ready" ? (
-          <p className="rd-floor__status">{status === "error" ? copy.error : copy.loading}</p>
-        ) : null}
-        <div className="rd-floor__controls">
-          <button type="button" className="rd-floor__toggle" onClick={() => setExploded((v) => !v)} aria-pressed={exploded}>
-            {exploded ? copy.assemble : copy.explode}
-          </button>
-          <span className="rd-floor__hint">{copy.hint}</span>
-        </div>
-      </div>
-
-      <div className="rd-floor__panel">
-        <ol className="rd-floor__list" aria-label={copy.listLabel} onMouseLeave={() => setHovered(null)}>
-          {layerList.map((layer, i) => {
-            const isFocus = active === layer.id;
-            return (
-              <li
-                key={layer.id}
-                className={`rd-floor__layer${isFocus ? " is-active" : ""}`}
-                onMouseEnter={() => setHovered(layer.id)}
-              >
-                <button
-                  type="button"
-                  className="rd-floor__layer-trigger"
-                  aria-expanded={isFocus}
-                  aria-controls={`rd-floor-${layer.id}`}
-                  onClick={() => setActive(active === layer.id ? null : layer.id)}
-                >
-                  <span className="rd-floor__layer-name">{layer.name}</span>
-                  <span className="rd-floor__layer-size">{layer.size}</span>
-                </button>
-                <div className="rd-floor__layer-body" id={`rd-floor-${layer.id}`}>
-                  <div>
-                    <p>{layer.text}</p>
-                    {layer.product ? (
-                      <a className="rd-floor__product" href={layer.product.href} tabIndex={isFocus ? undefined : -1}>
-                        {layer.product.label}
-                        <span aria-hidden="true">→</span>
-                      </a>
-                    ) : null}
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
       </div>
     </div>
   );

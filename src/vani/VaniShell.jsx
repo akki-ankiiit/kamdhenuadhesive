@@ -1,6 +1,5 @@
 "use client";
-import React, { useRef, useState } from "react";
-import LoadingScreen from "./LoadingScreen";
+import React, { useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useSiteMotion, usePageMotion } from "./reactMotion";
 import { ModalProvider } from "./ModalContext";
@@ -14,14 +13,12 @@ export default function VaniShell({ children }) {
   const wrapper = useRef(null);
   const main = useRef(null);
   const pathname = usePathname();
-  const [loading, setLoading] = useState(true);
   useSiteMotion(wrapper);
   usePageMotion(main, pathname);
   return (
     <ModalProvider>
       <div ref={wrapper} data-barba="wrapper" className="transition-wrapper">
-        {loading && <LoadingScreen main={main} setLoading={setLoading} />}
-        <main inert={loading} ref={main} data-barba-namespace={pathname} data-barba="container" className="transition-container">
+        <main ref={main} data-barba-namespace={pathname} data-barba="container" className="transition-container">
           <div className="vx">
             <Header />
           </div>

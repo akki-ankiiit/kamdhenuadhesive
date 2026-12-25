@@ -20,7 +20,7 @@ const COLUMNS: Column[] = [
     links: [
       { label: "Applications", href: "/#applications" },
       { label: "Case studies", href: "/case-studies" },
-      { label: "Coverage calculator", href: "/calculator" },
+      { label: "Coverage calculator", href: "/#products" },
       {
         label: "Dealer enquiry",
         href: "mailto:support@patcorn.in?subject=Kamdhenu%20dealer%20enquiry",
@@ -74,7 +74,7 @@ export default function Footer() {
       <div className="footer-inner">
         <div className="footer-lead">
           <div className="footer-lead-copy">
-            <h2 className="footer-statement">Engineered to bond, protect and last</h2>
+            <h2 className="footer-statement">Engineered to bond, protect and <em>last</em></h2>
           </div>
           <div className="footer-lead-side">
             <div className="footer-actions">

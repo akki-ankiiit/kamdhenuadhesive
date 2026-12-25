@@ -1,6 +1,6 @@
 "use client";
-import { useState, useEffect, useMemo, type ReactNode } from "react";
-import BagCarousel3D from "./BagCarousel3D";
+import { useState, useEffect, type ReactNode } from "react";
+import Pack3D from "./Pack3D";
 import TdsButton from "@/components/Tds/TdsModal";
 import { TiltedGridHero } from "@/components/ui/tilted-grid-hero";
 import Link from "next/link";
@@ -8,8 +8,6 @@ import Image from "next/image";
 import useEmblaCarousel from "embla-carousel-react";
 import { useReducedMotion } from "motion/react";
 import {
-  ArrowLeft,
-  ArrowRight,
   ArrowUpRight,
   Calculator,
   FileText,
@@ -38,20 +36,11 @@ export function Related({ ids }: { ids: string[] }) {
     </div>
   );
 }
-export function Documents({
-  p,
-  before,
-  after,
-}: {
-  p: Product;
-  before?: ReactNode;
-  after?: ReactNode;
-}) {
+export function Documents({ p, className = "related productDocuments" }: { p: Product; className?: string }) {
   return (
-    <div className="related">
-      {before}
+    <div className={className}>
       {p.tds ? (
-        <TdsButton name={p.name} src={p.tds} />
+        <TdsButton name={p.name} slug={p.slug} src={p.tds} pages={p.tdsPages ?? 0} flat={p.tdsFlat} />
       ) : (
         <a
           href={`mailto:support@patcorn.in?subject=${encodeURIComponent("Technical data sheet request: " + p.name)}`}
@@ -64,7 +53,6 @@ export function Documents({
         <Calculator />
         Calculator
       </Link>
-      {after}
     </div>
   );
 }
@@ -140,100 +128,33 @@ const bagModels: Record<string, string> = {
   crystalx: "/models/web/crystalx.glb",
   shinex: "/models/web/shinex.glb",
 };
-function Range({ items }: { items: Product[] }) {
-  const [index, set] = useState(0);
-  const [fallback, fail] = useState(false);
-  const [ready, setReady] = useState(false);
-  const n = items.length;
-  const p = items[index];
-  const change = (by: number) => set((i) => (i + by + n) % n);
-  const sources = useMemo(
-    () =>
-      items.map((x) => ({
-        model: bagModels[x.slug],
-        scale: x.slug === "grout" ? 0.78 : 1,
-        image: `/images/products/${x.slug}.webp`,
-      })),
-    [items],
-  );
+function PackCard({ p }: { p: Product }) {
   return (
-    <div
-      className="range"
-      data-asset-pending={!ready && !fallback ? 'catalogue' : undefined}
-      role="region"
-      aria-roledescription="carousel"
-      aria-label="Product catalogue"
-      onKeyDown={(e) => {
-        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-          e.preventDefault();
-          change(e.key === "ArrowLeft" ? -1 : 1);
-        }
-      }}
-    >
-      <div className="rangeStage">
-        {(fallback || !ready) && (
-          <Image
-            unoptimized
-            key={p.slug}
-            src={`/images/products/${p.slug}.webp`}
-            width={400}
-            height={480}
-            alt={p.name}
-          />
-        )}
-        {!fallback && (
-          <BagCarousel3D
-            onReady={() => setReady(true)}
-            sources={sources}
-            activeIndex={index}
-            onSelect={set}
-            onError={() => fail(true)}
-            label={`${p.name} — drag to rotate the range`}
-          />
-        )}
-      </div>
-      <div key={p.slug} className="rangeInfo">
-        <h3 aria-live="polite">
-          <Link href={"/products/" + p.slug}>{p.title}</Link>
-        </h3>
-        <p>{p.tagline}</p>
-        <Documents
-          p={p}
-          before={
-            n > 1 && (
-              <button
-                className="rangeStep"
-                aria-label="Previous product"
-                onClick={() => change(-1)}
-              >
-                <ArrowLeft />
-              </button>
-            )
-          }
-          after={
-            n > 1 && (
-              <button
-                className="rangeStep"
-                aria-label="Next product"
-                onClick={() => change(1)}
-              >
-                <ArrowRight />
-              </button>
-            )
-          }
-        />
-      </div>
-    </div>
+    <li className="packCard">
+      <h3>
+        <Link href={"/products/" + p.slug}>{p.name}</Link>
+      </h3>
+      <p>{p.tagline}</p>
+      <Pack3D
+        model={bagModels[p.slug]}
+        image={`/images/products/${p.slug}.webp`}
+        name={p.name}
+      />
+      <Documents p={p} className="packActions" />
+    </li>
   );
 }
 export function Catalogue() {
   return (
     <section data-bg="light" className="wrap section catalogue" id="products">
-      <div className="catalogueHead">
-        <h2>Our Product Range</h2>
-        <p>Explore adhesives and grouts for your tiles, stone and surfaces.</p>
-      </div>
-      <Range items={products} />
+      <h2>
+        Our Product <em>Range</em>
+      </h2>
+      <ul className="packGrid">
+        {products.map((p) => (
+          <PackCard key={p.slug} p={p} />
+        ))}
+      </ul>
     </section>
   );
 }
@@ -264,7 +185,7 @@ export function Applications({ type }: { type?: string }) {
   const [index, set] = useState(() => Math.max(0, applications.findIndex((a) => a.slug === type)));
   return (
     <section data-bg="light" className="wrap section">
-      <h2>Made for every application</h2>
+      <h2>Made for <em>every application</em></h2>
       <div className="split">
         <div>
           {applications.map((a, i) => (
@@ -299,7 +220,7 @@ export function FAQ() {
   const [open, set] = useState<number[]>([]);
   return (
     <section data-bg="light" id="faq" className="wrap section faq">
-      <h2>Frequently asked questions</h2>
+      <h2>Frequently asked <em>questions</em></h2>
       <div className="faqList">
         {faqs.map(([q, a], i) => (
           <Row
@@ -322,7 +243,7 @@ export function FAQ() {
 export function Testimonials() {
   return stories.length ? (
     <section data-bg="light" className="wrap section">
-      <h2>From the people who build</h2>
+      <h2>From the people <em>who build</em></h2>
       <Rail
         mode="stories"
         label="Customer stories"
@@ -343,30 +264,30 @@ export function Testimonials() {
 }
 export function Videos() {
   return (
-    <section data-bg="light" className="wrap section">
+    <section data-bg="light" className="wrap section inAction">
+      <div className="catalogueHead">
+        <h2>
+          See it <em>in action</em>
+        </h2>
+        <p>
+          From mixing adhesive to levelling tiles, see how installers work on site.
+        </p>
+      </div>
       <TiltedGridHero
-        images={[1, 2, 3, 4, 5, 6].map((n) => ({
-          src: `/images/home/tile-${n}.webp`,
-          alt: "Video thumbnail",
-        }))}
+        images={[
+          { src: "/images/kamdhenu/10.webp", alt: "Mixing tile adhesive in a bucket" },
+          { src: "/images/kamdhenu/04.webp", alt: "Combing adhesive with a notched trowel" },
+          { src: "/images/kamdhenu/08.webp", alt: "Lowering a floor slab with suction handles" },
+          { src: "/images/kamdhenu/23.webp", alt: "Spreading adhesive on a wall" },
+          { src: "/images/kamdhenu/28.webp", alt: "Fitting a stone stair tread" },
+          { src: "/images/kamdhenu/15.webp", alt: "Checking floor tiles with a spirit level" },
+        ]}
         speed={5}
-        tileHeight={29}
-        axis={57}
+        tileHeight={56}
+        axis={50}
         curve={70}
-        className="h-[640px] w-full"
-      >
-        <div className="relative z-10 flex h-full flex-col items-center px-6 py-12 text-center md:py-14">
-          <div>
-            <h2 className="text-balance text-[clamp(38px,5.4vw,76px)] leading-[1.02] tracking-[-0.02em]">
-              See it <em>in action</em>
-            </h2>
-            <p className="mx-auto mt-5 max-w-2xl text-balance text-lg leading-relaxed text-(--grey) md:text-xl">
-              Watch Kamdhenu on site, plus independent guides to tile
-              installation and testing.
-            </p>
-          </div>
-        </div>
-      </TiltedGridHero>
+        className="h-[200px] w-full md:h-[340px]"
+      />
     </section>
   );
 }

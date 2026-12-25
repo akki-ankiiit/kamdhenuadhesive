@@ -2,7 +2,7 @@ import { mkdirSync, readdirSync } from "node:fs";
 import sharp from "sharp";
 
 // Keep the large editorial images for detail pages. Render small copies for
-// the 270px folder covers, 320px video cards and hover photographs.
+// the folder covers and application photographs.
 const dir = "public/images/home";
 mkdirSync(`${dir}/applications`, { recursive: true });
 async function thumbnail(src, dest, width) {
@@ -17,5 +17,3 @@ for (const file of readdirSync("public/images/applications").filter((f) =>
   f.endsWith(".webp"),
 ))
   await thumbnail(`applications/${file}`, `applications/${file}`, 1024);
-for (let i = 1; i <= 6; i++)
-  await thumbnail(`video-tiles/${i}.jpg`, `tile-${i}.webp`, 720);

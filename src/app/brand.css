@@ -1,0 +1,6 @@
+:root {
+  --logo-red: #ec3237;
+  /* Darker shades keep small button labels legible on white. */
+  --red: #d9232d;
+  --red-dark: #ad1822;
+}

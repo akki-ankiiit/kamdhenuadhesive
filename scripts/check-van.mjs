@@ -62,7 +62,6 @@ try {
   });
   await page.goto(url);
   const van = page.locator("#mobile-van");
-  await page.locator('[data-preloader]').waitFor({state: 'detached'});
   await page.waitForFunction(
     () =>
       document.documentElement.style.overflow !== "hidden" &&
@@ -124,7 +123,6 @@ try {
     }),
   );
   await page.reload();
-  await page.locator('[data-preloader]').waitFor({state: 'detached'});
   await van.locator("[data-live=true]").waitFor();
   await van.locator("[data-ready=true]").waitFor();
   await page.waitForFunction(() => scrollY > 1000);

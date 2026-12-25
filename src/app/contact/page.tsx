@@ -4,7 +4,7 @@ export default function Page() {
   return (
     <section data-bg="light" className="wrap section split detail">
       <div>
-        <h1>Contact us</h1>
+        <h1>Contact <em>us</em></h1>
         <p>
           For product selection, pack information and technical data sheets,
           contact the Kamdhenu Adhesive customer care team.
@@ -34,7 +34,7 @@ export default function Page() {
           <a href="https://www.kamdhenulimited.com/contact-us">
             Group enquiries
           </a>
-          <Link href="/calculator">Calculate coverage</Link>
+          <Link href="/#products">Calculate coverage</Link>
         </div>
       </div>
     </section>

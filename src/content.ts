@@ -5,6 +5,10 @@ export interface Product {
   description: string;
   weight: string;
   tds?: string;
+  /** Page images in /documents/tds/<slug>, made by scripts/tds-pages.mjs. */
+  tdsPages?: number;
+  /** Label artwork that is not A4: shown as a scrolling list instead of a flip book. */
+  tdsFlat?: boolean;
   title: string;
   tagline: string;
   rate?: number;
@@ -12,8 +16,10 @@ export interface Product {
 export const products: Product[] = [
   {
     slug: "k40",
+    tds: "/models/pdf/K40_TDS.pdf",
+    tdsPages: 6,
     title: "K40",
-    tagline: "Floor & Wall Tile Adhesive",
+    tagline: "Strong & Durable Tile Adhesive",
     name: "K40",
     category: "Tile adhesives",
     description: "For floor and wall tiles.",
@@ -22,8 +28,9 @@ export const products: Product[] = [
   {
     slug: "k50",
     tds: "/models/pdf/K50_TDS.pdf",
+    tdsPages: 6,
     title: "K50",
-    tagline: "Interior Floor & Wall Tile Adhesive",
+    tagline: "Floor & Wall Tile Adhesive",
     name: "K50",
     category: "Tile adhesives",
     description: "For interior floor and wall tiles.",
@@ -33,6 +40,7 @@ export const products: Product[] = [
   {
     slug: "k60",
     tds: "/models/pdf/K60_TDS.pdf",
+    tdsPages: 6,
     title: "K60",
     tagline: "Superior Floor & Wall Tile Adhesive",
     name: "K60 Superior",
@@ -43,8 +51,10 @@ export const products: Product[] = [
   },
   {
     slug: "k70",
+    tds: "/models/pdf/K70_TDS.pdf",
+    tdsPages: 6,
     title: "K70",
-    tagline: "Floor & Wall Tile Adhesive",
+    tagline: "Enhanced Bonding Tiling Solution",
     name: "K70",
     category: "Tile adhesives",
     description: "For floor and wall tiles.",
@@ -53,8 +63,9 @@ export const products: Product[] = [
   {
     slug: "k80",
     tds: "/models/pdf/K80_TDS.pdf",
+    tdsPages: 6,
     title: "K80",
-    tagline: "Superior Stone & Tile-on-Tile Adhesive",
+    tagline: "Superior Tile & Stone Adhesive",
     name: "K80 Superior",
     category: "Tile adhesives",
     description: "For natural stone and tile-on-tile work.",
@@ -64,8 +75,9 @@ export const products: Product[] = [
   {
     slug: "k90",
     tds: "/models/pdf/K90_TDS.pdf",
+    tdsPages: 6,
     title: "K90",
-    tagline: "Paramount Exterior Floor & Elevation Adhesive",
+    tagline: "Paramount Tile & Stone Adhesive",
     name: "K90 Paramount",
     category: "Tile adhesives",
     description: "For exterior floors, elevations and stone.",
@@ -75,8 +87,9 @@ export const products: Product[] = [
   {
     slug: "kamdhenu-x",
     tds: "/models/pdf/Kamdhenu_X_TDS.pdf",
+    tdsPages: 8,
     title: "Kamdhenu X",
-    tagline: "Deformable Tile & Stone Adhesive",
+    tagline: "Infinity Stone & Tile Adhesive",
     name: "Kamdhenu X",
     category: "Tile adhesives",
     description: "Deformable adhesive for tile and stone.",
@@ -84,8 +97,10 @@ export const products: Product[] = [
   },
   {
     slug: "grout",
+    tds: "/models/pdf/Tile_Grout_TDS.pdf",
+    tdsPages: 6,
     title: "Tile Grout",
-    tagline: "Kamdhenu Tile Joint Grout",
+    tagline: "Tile & Stone Fixing Solution",
     name: "Kamdhenu Tile Grout",
     category: "Grouts",
     description: "For filling joints between tiles.",
@@ -93,8 +108,10 @@ export const products: Product[] = [
   },
   {
     slug: "infinia",
+    tds: "/models/pdf/Infinia_TDS.pdf",
+    tdsPages: 6,
     title: "Infinia",
-    tagline: "Epoxy Tile Joint Grout",
+    tagline: "High Performance 2K Epoxy Grout",
     name: "Infinia Epoxy Grout",
     category: "Epoxy",
     description: "An epoxy finish for tile joints.",
@@ -102,6 +119,9 @@ export const products: Product[] = [
   },
   {
     slug: "crystalx",
+    tds: "/documents/crystalx-pack.pdf",
+    tdsPages: 2,
+    tdsFlat: true,
     title: "CrystalX",
     tagline: "Marble & Stone Cleaner",
     name: "CrystalX",
@@ -112,8 +132,9 @@ export const products: Product[] = [
   {
     slug: "shinex",
     tds: "/models/pdf/ShineX TDS.pdf",
+    tdsPages: 4,
     title: "ShineX",
-    tagline: "Tile & Floor Cleaner",
+    tagline: "Advance Tile & Floor Cleaner",
     name: "ShineX",
     category: "Cleaners",
     description: "Tile and floor cleaner.",

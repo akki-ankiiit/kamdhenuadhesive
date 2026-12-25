@@ -2,8 +2,6 @@ import HeroSection from "@/vani/HeroSection";
 import Stats from "@/components/Stats/Stats";
 import WhyKC from "@/components/WhyKC/WhyKC";
 import Standard from "@/components/Standard/Standard";
-import { getCaseStudies } from "@/caseStudies";
-import ResourceFolders from "@/components/Resources/ResourceFolders";
 import {
   Catalogue,
   Testimonials,
@@ -12,7 +10,6 @@ import {
 } from "@/Interactive";
 import FloorLayersSection from "@/components/FloorLayers/FloorLayersSection";
 import VideoCarousel from "@/components/VideoCarousel/VideoCarousel";
-import MobileVanJourney from "@/components/mobile-van/MobileVanJourney";
 export default function Home() {
   return (
     <>
@@ -24,12 +21,10 @@ export default function Home() {
         <Catalogue />
       </div>
       <Standard />
-      <MobileVanJourney />
       <Testimonials />
       <FloorLayersSection />
       <Videos />
       <FAQ />
-      <ResourceFolders studies={getCaseStudies()} />
       <WhyKC />
       <VideoCarousel />
     </>

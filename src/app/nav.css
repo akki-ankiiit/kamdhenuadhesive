@@ -132,3 +132,14 @@ body header.siteNav[data-overlay="true"] .btn:focus-visible {
   }
 }
 
+/* Section headings and their subtext share the Product Range scale. */
+body h2:not(.footer-statement):not([class*="bd-floor"]):not([role="dialog"] h2):not(.vx h2) {
+  font-size: clamp(30px, 3.2vw, 46px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+body h2:not(.footer-statement):not([class*="bd-floor"]):not([role="dialog"] h2):not(.vx h2) + p,
+body .sectionSub {
+  font-size: clamp(15px, 1.1vw, 17px);
+  line-height: 1.5;
+}

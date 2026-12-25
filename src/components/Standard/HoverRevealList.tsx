@@ -300,7 +300,6 @@ export default function HoverRevealList({
   return (
     <div
       ref={rootRef}
-      data-preload-images={JSON.stringify(items.map(item => item.image))}
       className={`@container h-full w-full overflow-hidden text-(--fg) antialiased select-none ${className}`}
       style={{background, '--bg': background, '--fg': foreground, '--accent': accent} as CSSProperties}
     >
