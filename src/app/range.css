@@ -1,136 +1,124 @@
-.rangeStage {
-  position: relative;
-  width: 100%;
-  height: clamp(18rem, 32vw, 28rem);
-  display: grid;
-  place-items: center;
-}
-.rangeStage > img {
-  height: 100%;
-  width: auto;
-  object-fit: contain;
-}
-.bagRing {
-  position: absolute;
-  inset: 0;
-  cursor: grab;
-}
-.bagRing.is-dragging {
-  cursor: grabbing;
-}
-.ring-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  touch-action: pan-y;
-}
-.range {
-  display: grid;
-  justify-items: center;
-  text-align: center;
-}
-.overview {
-  display: flow-root;
-  background: transparent;
+.inAction.section {
+  margin-top: clamp(40px, 4vw, 64px);
 }
 .catalogueHead {
   display: grid;
   justify-items: center;
-  gap: 16px;
-  margin-bottom: clamp(32px, 4vw, 56px);
+  gap: 10px;
+  margin-bottom: clamp(24px, 2.5vw, 36px);
   text-align: center;
 }
-.catalogue .catalogueHead h2,
-.catalogue .catalogueHead p {
+.section .catalogueHead h2,
+.section .catalogueHead p {
   margin: 0;
 }
-.catalogue .catalogueHead p {
-  max-width: 44ch;
-  font-size: clamp(16px, 1.3vw, 19px);
-  line-height: 1.5;
+.overview {
+  display: flow-root;
+  background: #e8e8e4;
 }
-.rangeInfo {
+.catalogue.section {
+  margin-block: clamp(48px, 5vw, 80px);
+}
+.catalogue.section h2 {
+  margin: 0 0 clamp(24px, 2.8vw, 40px);
+  text-align: center;
+}
+/* Four per row, with the last three centred. */
+.packGrid {
   display: grid;
-  justify-items: center;
-  gap: 10px;
-  max-width: 520px;
-  margin-top: -20px;
-  animation: enter 0.45s var(--ease);
-}
-.rangeMeta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: 500 13px/1 var(--dm), sans-serif;
-  color: var(--grey);
-}
-.rangeMeta em {
-  font: inherit;
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: #fff;
-  color: var(--carbon);
-}
-.rangeMeta span {
-  padding: 7px 12px;
-  border-radius: 999px;
-  border: 1px solid #17191d1f;
-}
-.rangeInfo h3 {
-  font-size: clamp(34px, 3vw, 46px);
-}
-.rangeInfo h3 a:hover {
-  opacity: 0.65;
-}
-.rangeInfo p {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 12px;
   margin: 0;
-  font-size: 17px;
-  line-height: 1.5;
+  padding: 0;
+  list-style: none;
 }
-.rangeInfo .related {
-  justify-content: center;
-  gap: 10px;
-  margin-top: 14px;
-}
-.rangeInfo .related a,
-.rangeInfo .related .rangeStep {
-  min-height: 46px;
-  padding: 0 22px;
-  gap: 8px;
-  border-radius: 999px;
+.packCard {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  border-radius: 14px;
   background: #fff;
-  box-shadow: inset 0 0 0 1px #17191d26;
-  font: 500 15px/1 var(--dm), sans-serif;
-  letter-spacing: -0.005em;
   color: var(--carbon);
+}
+.packCard:nth-child(9) {
+  grid-column: 2 / span 2;
+}
+.packCard h3 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.1;
+}
+.packCard > p {
+  margin: 6px 0 14px;
+  font-size: 15px;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.pack3d {
+  position: relative;
+  flex: none;
+  height: clamp(180px, 15vw, 225px);
+  margin-block: auto 16px;
+}
+.pack3d img,
+.pack3d canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.3s var(--ease);
+}
+.pack3d img {
+  padding-block: 5%;
+  object-fit: contain;
+}
+.pack3d canvas {
+  opacity: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.pack3d canvas:active {
+  cursor: grabbing;
+}
+.pack3d[data-ready="true"] img {
+  opacity: 0;
+}
+.pack3d[data-ready="true"] canvas {
+  opacity: 1;
+}
+.packActions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 118px), 1fr));
+  gap: 8px;
+}
+.packActions > :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 8px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px #1a1a1933;
+  font: 500 13px/1 var(--font-sans);
+  color: var(--carbon);
+  white-space: nowrap;
   transition:
     transform 0.2s var(--ease),
     background-color 0.2s;
 }
-.rangeInfo .related a:nth-child(2) {
-  background: var(--carbon);
-  box-shadow: none;
-  color: #fff;
+.packActions > * > svg.lucide {
+  flex: none;
+  width: 15px;
 }
-.rangeInfo .related .rangeStep {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  padding: 0;
-}
-.rangeInfo .related a svg.lucide,
-.rangeInfo .related .rangeStep svg.lucide {
-  width: 17px;
-}
-.rangeInfo .related a:active,
-.rangeInfo .related .rangeStep:active {
+.packActions > :is(a, button):active {
   transform: scale(0.97);
 }
-.rangeNav {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 12px;
+.packCard h3 a:focus-visible,
+.packActions > :is(a, button):focus-visible {
+  outline: 2px solid var(--carbon);
+  outline-offset: 3px;
 }
 .dots {
   display: flex;
@@ -163,70 +151,39 @@
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  .rangeInfo .related a:hover,
-  .rangeInfo .related .rangeStep:hover {
-    transform: translateY(-1px);
-  }
-  .rangeInfo .related a:nth-child(2):hover {
-    background: #000;
-  }
-  .rangeInfo .related a:not(:nth-child(2)):hover,
-  .rangeInfo .related .rangeStep:hover {
+  .packActions > :is(a, button):hover {
     background: var(--stone);
+  }
+}
+/* Two columns, with the last adhesive taking a full row. */
+@media (max-width: 700px) {
+  .packGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .packGrid .packCard:nth-child(n):nth-child(n) {
+    grid-column: auto;
+    padding: 12px;
+  }
+  .packGrid .packCard:nth-child(7):nth-child(n) {
+    grid-column: 1 / -1;
+  }
+  .packCard h3 {
+    font-size: 21px;
+  }
+  .packCard > p {
+    font-size: 14px;
+  }
+  .pack3d {
+    height: 140px;
+    margin-block: auto 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .dots button:after,
-  .rangeInfo .related a {
+  .pack3d img,
+  .pack3d canvas,
+  .packActions > :is(a, button) {
     transition: none;
-  }
-}
-/* Product Range section: off-white background, full width. */
-.overview {
-  background: #f9f4ee;
-  display: flow-root;
-}
-/* Product Range: smaller title, tighter spacing, everything sits higher. */
-.catalogue.section {
-  margin-top: clamp(40px, 4vw, 64px);
-  margin-bottom: clamp(56px, 6vw, 96px);
-}
-.catalogue .catalogueHead {
-  gap: 10px;
-  margin-bottom: clamp(8px, 1.5vw, 20px);
-}
-.catalogue .catalogueHead h2 {
-  font-size: clamp(30px, 3.2vw, 46px);
-  line-height: 1.1;
-}
-.catalogue .catalogueHead p {
-  font-size: clamp(15px, 1.1vw, 17px);
-}
-@media (max-width: 560px) {
-  .rangeInfo {
-    max-width: 100%;
-  }
-  .rangeInfo .related {
-    flex-wrap: nowrap;
-    gap: 6px;
-  }
-  .rangeInfo .related a,
-  .rangeInfo .related button[class*="trigger"] {
-    flex: 0 1 auto;
-    min-height: 42px;
-    padding: 0 14px;
-    gap: 6px;
-    font-size: 13px;
-    white-space: nowrap;
-  }
-  .rangeInfo .related .rangeStep {
-    flex: none;
-    width: 42px;
-    min-height: 42px;
-  }
-}
-@media (max-width: 600px) {
-  .rangeStage {
-    height: 22rem;
   }
 }

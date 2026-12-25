@@ -13,10 +13,10 @@ const FOLDERS = [
 export default function ResourceFolders({ studies }: { studies: Study[] }) {
   return (
     <section data-bg="light" className="wrap section !my-8 md:!my-10" aria-labelledby="resource-folders">
-      <h2 id="resource-folders" className="!mb-8 text-center !text-[36px] md:!text-[clamp(26px,2.6vw,38px)] !leading-[1.1]">
-        Everything you need, in one folder
+      <h2 id="resource-folders" className="!mb-8 text-center">
+        Everything you need, <em>in one folder</em>
       </h2>
-      <p className="mx-auto !mb-6 max-w-xl text-center !text-sm !leading-relaxed">Real projects, real results. Open a folder to see how Kamdhenu adhesives and grouts perform on site.</p>
+      <p className="sectionSub mx-auto !mb-6 max-w-xl text-center">Real projects, real results. Open a folder to see how Kamdhenu adhesives and grouts perform on site.</p>
       <div className="mx-auto grid max-w-[880px] grid-cols-1 items-end justify-items-center gap-x-0 gap-y-2 pt-0 md:grid-cols-3">
         {FOLDERS.map((f, i) => {
           const items = studies.filter((s) => s.folder === f.key)

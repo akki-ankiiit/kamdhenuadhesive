@@ -45,7 +45,7 @@ export default function Standard() {
           </div>
           <div className="lg:col-span-4 lg:col-start-9">
             <Reveal delay={0.12}>
-              <p className="text-sm leading-relaxed text-[var(--grey)] lg:pb-0.5">
+              <p className="sectionSub text-[var(--grey)] lg:pb-0.5">
                 A bathroom wall and an outdoor facade call for different adhesives. Choose an application to see what
                 to check on site and which Kamdhenu adhesives or grouts to consider.
               </p>
@@ -59,7 +59,7 @@ export default function Standard() {
               items={items}
               background="#f8f8f5"
               foreground="#17191d"
-              accent="#c9431d"
+              accent="#C8202A"
             />
           </div>
         </Reveal>

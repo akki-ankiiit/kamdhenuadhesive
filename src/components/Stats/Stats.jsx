@@ -6,7 +6,6 @@ export const STATS = [
   { value: 753669, suffix: "+", label: "Tests performed" },
   { value: 916, suffix: "+", label: "Team members" },
   { value: 30, suffix: "+", label: "Years of innovation" },
-  { value: 2, suffix: "", label: "Continents" },
 ];
 
 export function CountUp({ value, suffix = "", duration = 1800 }) {
@@ -59,12 +58,12 @@ export function CountUp({ value, suffix = "", duration = 1800 }) {
 export default function Stats() {
   return (
     <section data-bg="light" className="mx-auto w-full max-w-6xl px-5 py-6 md:px-10 md:py-8">
-      <dl className="grid grid-cols-2 gap-x-3 gap-y-6 text-center md:gap-6 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-x-3 gap-y-6 text-center md:gap-6 lg:grid-cols-3">
         {STATS.map((stat) => {
           return (
             <div
               key={stat.label}
-              className="flex flex-col items-center justify-center px-3 py-2 md:px-6 md:py-4"
+              className="flex flex-col items-center justify-center px-3 py-2 max-lg:last:col-span-2 md:px-6 md:py-4"
             >
               <dd className="display-number text-[clamp(32px,9vw,48px)] text-[var(--carbon)] md:text-6xl">
                 <CountUp value={stat.value} suffix={stat.suffix} />

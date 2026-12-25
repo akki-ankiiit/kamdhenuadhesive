@@ -91,7 +91,7 @@ export default function BookVisit() {
         }}
       >
         <div className={styles.drawerTop}>
-          <h2 id="visit-title">Book a site visit</h2>
+          <h2 id="visit-title">Book a <em>site visit</em></h2>
           <button
             type="button"
             aria-label="Close booking"

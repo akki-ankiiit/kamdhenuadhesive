@@ -1,7 +1,7 @@
 /* KC-inspired type, photographic framing and scroll-aware navigation. */
 :root {
-  --gold: #99681b;
-  --gold-dark: #7d5414;
+  --gold: var(--red, #C8202A);
+  --gold-dark: var(--red-dark, #A81A23);
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --warm: #f7f7f5;
 }

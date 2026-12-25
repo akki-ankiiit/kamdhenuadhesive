@@ -80,7 +80,7 @@ export default function Science() {
       <div className="wrap">
         <header className="scienceHead">
           <p className="scienceKicker">Inside every installation</p>
-          <h2>The science behind the bond</h2>
+          <h2>The science behind <em>the bond</em></h2>
           <p className="scienceLead">
             Every tiled floor is a stack of five layers, each doing one job.
             Scroll to open them, one by one.

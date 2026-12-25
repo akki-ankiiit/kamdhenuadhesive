@@ -17,7 +17,9 @@
   --serif: var(--font-serif);
   --warm: #f8f8f5;
   --stone: #efefea;
-  --rust: #d95028;
+  --red: #C8202A;
+  --red-dark: #A81A23;
+  --rust: var(--red);
   --margin: clamp(64px, 6vw, 96px);
   --gap: clamp(120px, 9vw, 160px);
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
@@ -58,6 +60,10 @@ em {
 }
 :is(h1, h2, h3, h4) em {
   line-height: inherit;
+  color: var(--red);
+}
+.hero :is(h1, h2, h3, h4) em,
+.vx :is(h1, h2, h3, h4) em {
   color: inherit;
 }
 p {
@@ -109,7 +115,7 @@ nav,
   gap: 12px;
   min-height: 56px;
   padding: 0 24px;
-  background: var(--navy);
+  background: var(--red);
   color: white;
   border-radius: 8px;
   font-size: 17px;
@@ -117,7 +123,7 @@ nav,
   white-space: nowrap;
 }
 .orange {
-  background: #c9431d;
+  background: var(--red);
 }
 .outline {
   background: #14171b38;
@@ -1159,12 +1165,13 @@ html.has-custom-cursor,
 html.has-custom-cursor * {
   cursor: none !important;
 }
-html.tds-open {
-  overflow: hidden;
-}
 .section:has(+ .faq) {
   margin-bottom: 0;
 }
 .faq.section {
   margin-top: clamp(32px, 4vw, 56px);
+}
+.science :is(h1, h2, h3, h4) em,
+.footer-statement em {
+  color: #ec3237;
 }

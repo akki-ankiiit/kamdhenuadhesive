@@ -5,6 +5,8 @@ export interface Product {
   description: string;
   weight: string;
   tds?: string;
+  /** Page images in /documents/tds/<slug>, made by scripts/tds-pages.mjs. */
+  tdsPages?: number;
   title: string;
   tagline: string;
   rate?: number;
@@ -12,6 +14,8 @@ export interface Product {
 export const products: Product[] = [
   {
     slug: "k40",
+    tds: "/models/pdf/K40_TDS.pdf",
+    tdsPages: 6,
     title: "K40",
     tagline: "Floor & Wall Tile Adhesive",
     name: "K40",
@@ -22,6 +26,7 @@ export const products: Product[] = [
   {
     slug: "k50",
     tds: "/models/pdf/K50_TDS.pdf",
+    tdsPages: 6,
     title: "K50",
     tagline: "Interior Floor & Wall Tile Adhesive",
     name: "K50",
@@ -33,6 +38,7 @@ export const products: Product[] = [
   {
     slug: "k60",
     tds: "/models/pdf/K60_TDS.pdf",
+    tdsPages: 6,
     title: "K60",
     tagline: "Superior Floor & Wall Tile Adhesive",
     name: "K60 Superior",
@@ -43,6 +49,8 @@ export const products: Product[] = [
   },
   {
     slug: "k70",
+    tds: "/models/pdf/K70_TDS.pdf",
+    tdsPages: 6,
     title: "K70",
     tagline: "Floor & Wall Tile Adhesive",
     name: "K70",
@@ -53,6 +61,7 @@ export const products: Product[] = [
   {
     slug: "k80",
     tds: "/models/pdf/K80_TDS.pdf",
+    tdsPages: 6,
     title: "K80",
     tagline: "Superior Stone & Tile-on-Tile Adhesive",
     name: "K80 Superior",
@@ -64,6 +73,7 @@ export const products: Product[] = [
   {
     slug: "k90",
     tds: "/models/pdf/K90_TDS.pdf",
+    tdsPages: 6,
     title: "K90",
     tagline: "Paramount Exterior Floor & Elevation Adhesive",
     name: "K90 Paramount",
@@ -75,6 +85,7 @@ export const products: Product[] = [
   {
     slug: "kamdhenu-x",
     tds: "/models/pdf/Kamdhenu_X_TDS.pdf",
+    tdsPages: 8,
     title: "Kamdhenu X",
     tagline: "Deformable Tile & Stone Adhesive",
     name: "Kamdhenu X",
@@ -112,6 +123,7 @@ export const products: Product[] = [
   {
     slug: "shinex",
     tds: "/models/pdf/ShineX TDS.pdf",
+    tdsPages: 4,
     title: "ShineX",
     tagline: "Tile & Floor Cleaner",
     name: "ShineX",
