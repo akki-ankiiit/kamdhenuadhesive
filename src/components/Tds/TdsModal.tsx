@@ -1,94 +1,60 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef, useState } from "react";
 import { Download, FileText, X } from "lucide-react";
-import { lockScroll } from "@/vani/animations/smoothScroll";
-import FlipBook from "./FlipBook";
 import styles from "./TdsModal.module.css";
 
-export default function TdsButton({
-  name,
-  slug,
-  src,
-  pages,
-}: {
-  name: string;
-  slug: string;
-  src: string;
-  pages: number;
-}) {
+export default function TdsButton({ name, src }: { name: string; src: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const unlock = useRef<(() => void) | null>(null);
-  // Counts openings, so each one starts again at the cover.
-  const [opened, setOpened] = useState(0);
-  const images = useMemo(
-    () =>
-      Array.from(
-        { length: pages },
-        (_, i) => `/documents/tds/${slug}/${i + 1}.webp`,
-      ),
-    [pages, slug],
-  );
+  const [opened, setOpened] = useState(false);
   const url = encodeURI(src);
   const file = decodeURIComponent(src.split("/").pop() ?? "TDS.pdf");
 
   useEffect(() => {
     const el = dialog.current;
-    if (!opened || !el) return;
-    const release = () => {
-      unlock.current?.();
-      unlock.current = null;
-    };
-    el.addEventListener("close", release);
-    unlock.current ??= lockScroll();
-    if (!el.open) el.showModal();
+    if (!el) return;
+    const unlock = () => document.documentElement.classList.remove("tds-open");
+    el.addEventListener("close", unlock);
     return () => {
-      el.removeEventListener("close", release);
-      release();
+      el.removeEventListener("close", unlock);
+      unlock();
     };
-  }, [opened]);
+  }, []);
+
+  const open = () => {
+    setOpened(true);
+    document.documentElement.classList.add("tds-open");
+    dialog.current?.showModal();
+  };
 
   return (
     <>
-      <button
-        type="button"
-        className={styles.trigger}
-        onClick={() => setOpened((n) => n + 1)}
-      >
+      <button type="button" className={styles.trigger} onClick={open}>
         <FileText />
         View TDS
       </button>
-      {opened > 0 &&
-        createPortal(
-          <dialog
-            ref={dialog}
-            className={styles.dialog}
-            aria-label={`${name} technical data sheet`}
-          >
-            <div className={styles.panel}>
-              <header className={styles.bar}>
-                <h3>{name} technical data sheet</h3>
-                <div className={styles.actions}>
-                  <a href={url} download={file} className={styles.download}>
-                    <Download />
-                    <span>Download</span>
-                  </a>
-                  <button
-                    type="button"
-                    className={styles.close}
-                    aria-label="Close"
-                    onClick={() => dialog.current?.close()}
-                  >
-                    <X />
-                  </button>
-                </div>
-              </header>
-              <FlipBook key={opened} name={name} pages={images} />
+      <dialog
+        ref={dialog}
+        className={styles.dialog}
+        aria-label={`${name} technical data sheet`}
+        onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
+      >
+        <div className={styles.panel}>
+          <header className={styles.bar}>
+            <h3>{name} technical data sheet</h3>
+            <div className={styles.actions}>
+              <a href={url} download={file} className={styles.download}>
+                <Download />
+                <span>Download</span>
+              </a>
+              <button type="button" className={styles.close} aria-label="Close" onClick={() => dialog.current?.close()}>
+                <X />
+              </button>
             </div>
-          </dialog>,
-          document.body,
-        )}
+          </header>
+          {opened && <iframe className={styles.frame} src={`${url}#view=FitH`} title={`${name} technical data sheet`} />}
+        </div>
+      </dialog>
     </>
   );
 }

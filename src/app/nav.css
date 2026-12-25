@@ -1,11 +1,9 @@
 /* Navigation and button system (loaded after atelier.css).
-   Primary buttons are red on every surface; outline buttons are red-outlined. */
+   Buttons are black or white only: black on light surfaces, white on dark ones. */
 :root {
   --ink: #000000;
   --btn-black: #000000;
   --btn-white: #ffffff;
-  --btn-red: var(--red, #C8202A);
-  --btn-red-dark: var(--red-dark, #A81A23);
 }
 
 /* ---------- buttons ---------- */
@@ -19,8 +17,8 @@ body .btn.orange {
   min-height: 52px;
   padding: 0 28px;
   border-radius: 14px;
-  border: 1px solid var(--btn-red);
-  background: var(--btn-red);
+  border: 1px solid var(--btn-black);
+  background: var(--btn-black);
   color: var(--btn-white);
   font-size: 16px;
   font-weight: 600;
@@ -41,19 +39,19 @@ body .btn:disabled {
 }
 body .btn.outline {
   background: transparent;
-  color: var(--btn-red);
+  color: var(--btn-black);
 }
 
-/* On dark surfaces the primary stays red; the secondary is a white-bordered ghost. */
+/* On dark surfaces the pair flips: white buttons, with black as the secondary. */
 body .hx .btn,
 body .hero .btn.orange,
 body footer .btn,
 body footer .btn.orange,
 body .science .btn,
 body .science .btn.orange {
-  background: var(--btn-red);
-  color: var(--btn-white);
-  border-color: var(--btn-red);
+  background: var(--btn-white);
+  color: var(--btn-black);
+  border-color: var(--btn-white);
 }
 body .hx .btn.hx-ghost,
 body .hero .btn.outline {
@@ -66,7 +64,7 @@ body .btn:active {
   transform: translateY(1px) scale(0.98);
 }
 body .btn:focus-visible {
-  outline: 2px solid var(--btn-red);
+  outline: 2px solid var(--btn-black);
   outline-offset: 3px;
 }
 body .hx .btn:focus-visible,
@@ -77,22 +75,25 @@ body header.siteNav[data-overlay="true"] .btn:focus-visible {
 }
 @media (hover: hover) and (pointer: fine) {
   body .btn:hover,
-  body .btn.orange:hover,
+  body .btn.orange:hover {
+    background: var(--btn-white);
+    color: var(--btn-black);
+    border-color: var(--btn-black);
+    transform: translateY(-1px);
+  }
+  body .btn.outline:hover {
+    background: var(--btn-black);
+    color: var(--btn-white);
+  }
   body .hx .btn:hover,
   body .hero .btn.orange:hover,
   body footer .btn:hover,
   body footer .btn.orange:hover,
   body .science .btn:hover,
   body .science .btn.orange:hover {
-    background: var(--btn-red-dark);
+    background: var(--btn-black);
     color: var(--btn-white);
-    border-color: var(--btn-red-dark);
-    transform: translateY(-1px);
-  }
-  body .btn.outline:hover {
-    background: var(--btn-red);
-    color: var(--btn-white);
-    border-color: var(--btn-red);
+    border-color: var(--btn-white);
   }
   body .hx .btn.hx-ghost:hover,
   body .hero .btn.outline:hover {
@@ -131,15 +132,3 @@ body header.siteNav[data-overlay="true"] .btn:focus-visible {
   }
 }
 
-
-/* Section headings and their subtext share the Product Range scale. */
-body h2:not(.footer-statement):not([class*="bd-floor"]):not([role="dialog"] h2):not(.vx h2) {
-  font-size: clamp(30px, 3.2vw, 46px);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-}
-body h2:not(.footer-statement):not([class*="bd-floor"]):not([role="dialog"] h2):not(.vx h2) + p,
-body .sectionSub {
-  font-size: clamp(15px, 1.1vw, 17px);
-  line-height: 1.5;
-}

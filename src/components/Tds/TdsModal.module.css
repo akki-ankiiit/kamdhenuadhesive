@@ -10,16 +10,18 @@
   font: inherit;
 }
 .dialog {
-  width: 100vw;
-  height: 100dvh;
+  width: min(1100px, calc(100vw - 32px));
+  height: min(900px, calc(100dvh - 32px));
   max-width: none;
   max-height: none;
   margin: auto;
   padding: 0;
   border: 0;
+  border-radius: 16px;
   overflow: hidden;
-  background: #e7e6e1;
+  background: #fff;
   color: var(--carbon);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.35);
   opacity: 0;
   transform: scale(0.97);
   transition:
@@ -47,11 +49,6 @@
   height: 100%;
 }
 .bar {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  height: auto;
-  background: #fff;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -104,9 +101,18 @@
   width: 20px;
   height: 20px;
 }
+.frame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #f1f1ee;
+}
 @media (max-width: 600px) {
-  .bar h3 {
-    font-size: 18px;
+  .dialog {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
   }
   .download span {
     display: none;

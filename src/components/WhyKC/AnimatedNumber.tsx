@@ -46,9 +46,13 @@ export default function AnimatedNumber({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="display-number flex items-baseline text-4xl md:text-6xl">
+      <div className="display-number flex items-start text-4xl md:text-6xl">
         <span ref={nodeRef}>{pad ? String(value).padStart(2, "0") : "0"}</span>
-        {suffix && <span aria-hidden="true">{suffix}</span>}
+        {suffix && (
+          <span className="ml-1 mt-1 text-xl font-normal opacity-50 md:text-2xl">
+            {suffix}
+          </span>
+        )}
       </div>
       <p className="text-xs font-medium opacity-55 md:text-sm">
         {label}

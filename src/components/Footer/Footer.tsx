@@ -74,7 +74,7 @@ export default function Footer() {
       <div className="footer-inner">
         <div className="footer-lead">
           <div className="footer-lead-copy">
-            <h2 className="footer-statement">Engineered to bond, protect and <em>last</em></h2>
+            <h2 className="footer-statement">Engineered to bond, protect and last</h2>
           </div>
           <div className="footer-lead-side">
             <div className="footer-actions">

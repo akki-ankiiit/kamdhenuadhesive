@@ -8,15 +8,11 @@ const modes: Record<string, string> = {
   "kamdhenu-x": "adhesive",
   grout: "grout",
   infinia: "grout",
-  crystalx: "cleaner",
   shinex: "cleaner",
 };
 
 export default function Calculator({ selected }: { selected?: string }) {
-  const mode = selected && Object.hasOwn(modes, selected) ? modes[selected] : undefined;
-  // Adhikar keeps the original ID for saved Infinia estimates.
-  const id = selected === "infinia" ? "infinity" : selected;
-  const target = mode && id ? `?product=${encodeURIComponent(id)}#${mode}` : "";
+  const mode = selected ? modes[selected] : undefined;
   return (
     <section
       data-bg="light"
@@ -25,7 +21,7 @@ export default function Calculator({ selected }: { selected?: string }) {
     >
       <iframe
         title="Coverage calculator"
-        src={`/adhikar-calculator/dist/index.html${target}`}
+        src={`/adhikar-calculator/dist/index.html${mode ? `#${mode}` : ""}`}
         style={{
           display: "block",
           width: "100%",

@@ -79,7 +79,7 @@ const aside = (
       <br />
       Trusted to <em>last.</em>
     </h2>
-    <p className="sectionSub hidden max-w-md md:block">
+    <p className="hidden max-w-md text-base leading-relaxed md:block">
       For over two decades, Kamdhenu has made tile adhesives, grouts and epoxy
       systems that perform on real job sites. Every batch is tested before it
       leaves our plant, so your tiles stay firmly in place for years.
@@ -97,7 +97,7 @@ const aside = (
     </div>
     <Link
       href="/contact"
-      className="btn orange w-fit !rounded-full !px-8 shadow-[0_10px_24px_-8px_rgba(200,32,42,0.55)] transition-[transform,box-shadow,background-color] duration-200 hover:bg-[#A81A23] hover:shadow-[0_14px_28px_-8px_rgba(200,32,42,0.65)]"
+      className="btn orange w-fit !rounded-full !px-8 shadow-[0_10px_24px_-8px_rgba(201,67,29,0.55)] transition-[transform,box-shadow,background-color] duration-200 hover:bg-[#b23a18] hover:shadow-[0_14px_28px_-8px_rgba(201,67,29,0.65)]"
     >
       Contact us
     </Link>

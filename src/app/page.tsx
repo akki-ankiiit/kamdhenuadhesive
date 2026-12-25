@@ -12,6 +12,7 @@ import {
 } from "@/Interactive";
 import FloorLayersSection from "@/components/FloorLayers/FloorLayersSection";
 import VideoCarousel from "@/components/VideoCarousel/VideoCarousel";
+import MobileVanJourney from "@/components/mobile-van/MobileVanJourney";
 export default function Home() {
   return (
     <>
@@ -23,6 +24,7 @@ export default function Home() {
         <Catalogue />
       </div>
       <Standard />
+      <MobileVanJourney />
       <Testimonials />
       <FloorLayersSection />
       <Videos />
